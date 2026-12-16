@@ -33,25 +33,27 @@ $(".load", goat).innerHTML = `<svg x="44" y="6" width="96" height="84" viewBox="
 
 const hints = gifts.map(g => g.hint).filter(Boolean); let h = 0;
 $(".knocker").onclick = e => {
-  Sound.ready(); Sound.knock(); again($(".house", e.currentTarget), "knock");
+  again($(".house", e.currentTarget), "knock");
   const b = $(".bubble", e.currentTarget); b.textContent = ["Not yet! Come back on the day.", hints[0] ? `Psst. ${hints[0]}` : "Psst. It's a good one.", "That's all you get, goat."][h++ % 3]; again(b, "pop");
 };
 let c = 0;
 $(".chungus").onclick = e => {
-  Sound.squeak(); again($("img", e.currentTarget), "hop");
+  again($("img", e.currentTarget), "hop");
   const b = $(".bubble", e.currentTarget); b.hidden = false; b.textContent = [`Hi, I'm ${FROM}.`, "I made you all of this.", "Hurry up, goat."][c++ % 3]; again(b, "pop");
 };
-goat.onclick = () => { Sound.baa(); again($("svg", goat), "hop"); };
+goat.onclick = () => { again($("svg", goat), "hop"); };
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const street = $("#street");
-let seg = 0, target = 0, steps = 0, moving = false;
+let seg = 0, target = 0, moving = false;
 const read = () => { target = clamp((scrollY - story.offsetTop) / (story.offsetHeight - innerHeight)) * (N - 1); if (calm) target = Math.round(target); if (!moving) { moving = true; requestAnimationFrame(walk); } };
 function walk() {
   const d = target - seg;
   seg = calm || Math.abs(d) < .0008 ? target : seg + d * .16;
   if (Math.abs(d) > .004) goat.classList.toggle("back", d < 0);
   draw();
+  // Trotting is the only sound on the walk. Browsers allow it after her first tap.
+  Sound.gait(Math.abs(d) > .012 && seg > 0 && scrollY < street.offsetTop - 50 && !!navigator.userActivation?.hasBeenActive, Math.abs(d) * 2.5);
   if (seg === target) moving = false; else requestAnimationFrame(walk);
 }
 function draw() {
@@ -60,7 +62,6 @@ function draw() {
   evening.style.opacity = clamp(seg / (N - 1.6));
   const stride = Math.sin(seg * 34), lift = Math.abs(Math.cos(seg * 34));
   goat.style.setProperty("--leg", `${calm ? 0 : stride * 24}deg`); goat.style.setProperty("--bob", `${calm ? 0 : -lift * 5}px`);
-  const s = Math.floor(seg * 34 / Math.PI); if (s !== steps) { steps = s; if (navigator.userActivation?.hasBeenActive && scrollY < street.offsetTop - 50) Sound.trot(); }
   caps.forEach((c, i) => {
     const a = i === N - 1 && seg > i ? 1 : clamp(1 - (Math.abs(seg - i) - .25) / .17);
     c.style.opacity = a; c.style.visibility = a > .02 ? "visible" : "hidden"; c.style.transform = `translateY(${(i - seg) * 40}px)`;
@@ -73,8 +74,8 @@ function draw() {
   world.classList.toggle("together", seg > 4.85);
 }
 const go = y => scrollTo({ top: y, behavior: calm ? "auto" : "smooth" });
-$("#start").onclick = () => { Sound.ready(); Sound.baa(); again($("svg", goat), "hop"); go(story.offsetTop + (story.offsetHeight - innerHeight) / (N - 1)); };
-$("#skip").onclick = $("#arrive").onclick = () => { Sound.ready(); Sound.note(4); go(street.offsetTop); };
+$("#start").onclick = () => { Sound.ready(); go(story.offsetTop + (story.offsetHeight - innerHeight) / (N - 1)); };
+$("#skip").onclick = $("#arrive").onclick = () => { Sound.ready(); go(street.offsetTop); };
 addEventListener("scroll", read, { passive: true }); addEventListener("resize", read);
 // Once she has opened a door, start her at the street. The walk is still there above it.
 if (opened.size) { history.scrollRestoration = "manual"; scrollTo({ top: street.offsetTop, behavior: "instant" }); }

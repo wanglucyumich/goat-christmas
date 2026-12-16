@@ -47,9 +47,9 @@ const tracks = {
   chocolate: { name: "Slow Melt", bpm: 94, key: 53, scale: MAJ, chords: [4, 3, 6, 1], kick: "x.....x...x.....", clap: back, hat: "x.x.x.xxx.x.x.x.", bass: "x.....x...x...x.", stab: "x.....x.........", hook: "5..3..2.1...2.3.5..3..2.1.....e.f..1..2.3...2.1.2..1..f.1.......", voice: "silk" },
   bricks: { name: "Brick by Brick", bpm: 118, key: 55, scale: MAJ, chords: [1, 6, 4, 5], kick: four, clap: back, hat: off, bells: true, bass: "x..x..x.x..x..x.", stab: off, hook: "5.5.3.5...8...6.6.5.3...1.2.3...4.4.3.4...6...5.5...4.3.2...5...", voice: "bright" },
   chicken: { name: "Extra Crispy", bpm: 112, key: 50, scale: MAJ, chords: [1, 5, 6, 4], kick: "x...x..xx...x...", clap: back, hat: "x.xxx.xxx.xxx.xx", bass: "x..x..x...x.x...", stab: "..x..x....x..x..", hook: "1.1.2.3..5.3.2..2.2.3.2..1.f....1.1.2.3..5.6.5..4..3..1.2.......", voice: "pluck" },
-  spicy: { name: "Cry About It", bpm: 138, key: 52, scale: MIN, chords: [1, 6, 3, 7], kick: four, clap: "....x.......x..x", hat: "x.xxx.xxx.xxx.xx", bass: "..xx..xx..xx..xx", stab: "x..x..x.........", hook: "5.5.5.4.3...1...5.5.5.4.3.4.5...7.7.7.5.4...3...4.3.2.3.2...g...", voice: "bite" },
+  noodles: { name: "Extra Sauce", bpm: 138, key: 52, scale: MIN, chords: [1, 6, 3, 7], kick: four, clap: "....x.......x..x", hat: "x.xxx.xxx.xxx.xx", bass: "..xx..xx..xx..xx", stab: "x..x..x.........", hook: "5.5.5.4.3...1...5.5.5.4.3.4.5...7.7.7.5.4...3...4.3.2.3.2...g...", voice: "bite" },
   frost: { name: "Frozen Solid", bpm: 106, key: 57, scale: MIN, chords: [6, 7, 1, 3], kick: "x.....x.x.......", clap: back, hat: "x.x.x.x.x.xxx.x.", bass: "x.....x.x.....x.", stab: "x...............", hook: "3...5..4..3..1..2...4..3..2..g..1...3..2..1..e..3..4..5.....5.7.", voice: "glass" },
-  glow: { name: "Night Light", bpm: 102, key: 54, scale: MIN, chords: [1, 6, 4, 7], kick: "x...x...x...x.x.", clap: back, hat: off, bass: "x.x.x.x.x.x.x.x.", stab: "x.......x.......", hook: "1..3..5...4.3...1..3..6...5.3...4..3..1...f.1...2..3..2...g.....", voice: "glass" },
+  blindbox: { name: "Which One", bpm: 102, key: 54, scale: MIN, chords: [1, 6, 4, 7], kick: "x...x...x...x.x.", clap: back, hat: off, bass: "x.x.x.x.x.x.x.x.", stab: "x.......x.......", hook: "1..3..5...4.3...1..3..6...5.3...4..3..1...f.1...2..3..2...g.....", voice: "glass" },
   lights: { name: "All Lit Up", bpm: 120, key: 57, scale: MIN, chords: [6, 7, 5, 1], kick: four, clap: back, hat: "x.xxx.xxx.xxx.xx", bass: "x.x..xx.x.x..xx.", stab: "x..x..x...x..x..", hook: "5..5..3.4..3..1.5..5..7.5..4..3.2..2..3.5..4..2.3.....1.........", voice: "bright" },
   fireworks: { name: "Last Night of the Year", bpm: 126, key: 53, scale: MAJ, chords: [6, 4, 1, 5], kick: four, clap: back, hat: off, bass: "..x...x...x...x.", stab: "x..x..x..x..x.x.", hook: "3..3..5.6..5..3.6..6..5.3..2..1.3..3..5.8..6..5.9..8..6.5.......", voice: "lead" },
   takeout: { name: "Order's Up", bpm: 110, key: 52, scale: MIN, chords: [1, 4, 6, 5], kick: "x..x..x.x...x...", clap: back, hat: "xxx.xxxxxxx.xxxx", bass: "x..x..xx..x.x.x.", stab: "..x..x....x..x..", hook: "5.3.4.5...3.1...4.3.1.4...3.1...6.5.3.5...3.1...2.2.3.2.....g...", voice: "pluck" },
@@ -124,31 +124,44 @@ function playTrack(id, delay = 0) {
 }
 const trackOf = id => tracks[id] || tracks.present;
 const scale = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
+const hoof = (at, pitch, vol) => {
+  const p = pitch * (.97 + Math.random() * .06);
+  noise(at, .028, 1500 * p, .55 * vol); noise(at, .05, 620 * p, .4 * vol);
+  tone(560 * p, at, .06, "sine", .3 * vol, 330 * p); tone(1180 * p, at, .03, "triangle", .13 * vol, 760 * p); tone(105, at, .07, "sine", .22 * vol, 60);
+};
 const S = {
-  hush, ready, play: playTrack, track: trackOf,
+  hush, ready, play: playTrack, stop: stopTrack, track: trackOf, isOn: () => on,
   toggle() { on = !on; if (!on) silence(); return on; },
   note: i => bell(scale[i % scale.length], 0, .9),
   knock: () => [0, .15].forEach(t => { tone(150, t, .11, "triangle", .45, 80); noise(t, .05, 900, .2); }),
   creak: () => { tone(210, 0, .5, "sawtooth", .025, 330); noise(.35, .4, 500, .12, "lowpass"); },
   whoosh: () => noise(0, .7, 300, .28, "bandpass", 3000),
-  // Hooves: a clip and a clop, like two halves of a coconut. Held back on fast scrolls so it stays a trot.
-  trot() {
-    const now = performance.now(); if (now - S.last < 190) return; S.last = now;
-    [[0, 1080, .3], [.085, 820, .24]].forEach(([t, f, v]) => { tone(f, t, .055, "sine", v, f * .72); tone(f * 2.4, t, .022, "triangle", v * .3); noise(t, .018, f * 2, v * .7); });
+  // A horse's trot: an even two-beat. Feet land in diagonal pairs, so each beat is two hooves a hair apart.
+  gait(going, speed = 0) {
+    S.pace = 285 - 85 * Math.min(1, speed); S.going = going;
+    if (!going || S.timer || !ready()) return;
+    let n = 0;
+    const beat = () => {
+      S.timer = 0; if (!S.going) return;
+      const near = n++ % 2; hoof(0, near ? 1 : .87, .95); hoof(.016 + Math.random() * .012, near ? .93 : 1.06, .6);
+      S.timer = setTimeout(beat, S.pace + Math.random() * 12);
+    };
+    beat();
   },
-  last: 0,
   baa: () => { for (let i = 0; i < 9; i++) tone(430 - i * 8, i * .055, .07, "sawtooth", .07); },
   unlock: () => { tone(900, 0, .05, "square", .1); tone(500, .07, .07, "square", .1); [76, 81, 88].forEach((m, i) => bell(m, .15 + i * .08, .8)); },
   chitter: () => { const f = 1500 + Math.random() * 900; for (let i = 0; i < 4; i++) tone(f, i * .055, .04, "triangle", .07, f * 1.5); },
+  slurp: (l = .45) => { noise(0, l, 500, .4, "bandpass", 3800); for (let t = 0; t < l; t += .05) tone(260 + t * 700, t, .05, "sawtooth", .03); tone(900, l, .06, "sine", .2, 300); },
+  rattle: () => { for (let i = 0; i < 6; i++) { noise(i * .055, .03, 2400 + i * 200, .3); tone(420 + (i % 2) * 160, i * .055, .04, "triangle", .16); } },
+  glug: () => { for (let i = 0; i < 6; i++) tone(120 + i * 26, i * .15, .13, "sine", .35, 230 + i * 34); noise(0, .9, 300, .2, "lowpass"); },
+  shatter: () => { noise(0, .35, 5200, .6, "highpass"); for (let i = 0; i < 14; i++) tone(1900 + Math.random() * 3200, Math.random() * .5, .22, "sine", .05); },
+  rip: () => { for (let i = 0; i < 9; i++) noise(i * .045, .05, 2200 + i * 350, .3); },
   squeak: () => { tone(620, 0, .13, "triangle", .2, 1250); tone(1150, .15, .2, "triangle", .2, 520); },
   snap: () => { noise(0, .06, 2600, .5); tone(240, 0, .07, "triangle", .3, 90); },
   click: i => { tone(700 + i * 90, 0, .05, "square", .08); noise(.01, .04, 4200, .25); tone(160, .02, .08, "triangle", .3); },
-  sizzle: l => { noise(0, .5 + l * .25, 5200, .06 + l * .045, "highpass"); tone(90 + l * 40, 0, .5, "sawtooth", .07, 150 + l * 90); },
-  fire: () => { noise(0, 1.4, 400, .5, "lowpass", 1800); tone(60, 0, .9, "sawtooth", .16, 200); },
   scoot: i => { tone(110 + i * 12, 0, .38, "sawtooth", .09, 210 + i * 20); if (i % 2) { tone(740, .1, .12, "square", .05); tone(740, .26, .14, "square", .05); } },
   ding: () => { bell(76, 0, 1.2, .22); bell(72, .42, 1.6, .22); },
   lamp: () => { noise(0, .03, 3000, .4); tone(420, .02, 1.1, "sine", .1, 70); },
-  spooky: () => [60, 63, 66, 72].forEach((m, i) => tone(hz(m), .4 + i * .16, 1.2, "sine", .09)),
   scratch: () => noise(0, .07, 3800, .06),
   paper: () => { noise(0, .16, 3000, .26); noise(.1, .16, 4600, .18); },
   bang: () => { noise(0, .5, 1400, .7, "lowpass", 100); tone(120, 0, .35, "square", .2, 40); },

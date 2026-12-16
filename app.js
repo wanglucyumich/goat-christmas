@@ -24,7 +24,7 @@ const again = (el, cls) => { el.classList.remove(cls); void el.getBoundingClient
 document.querySelectorAll(".sound").forEach(b => b.onclick = () => {
   const on = Sound.toggle();
   document.querySelectorAll(".sound").forEach(x => { x.textContent = on ? "Sound on" : "Sound off"; x.setAttribute("aria-pressed", on); });
-  if (on) Sound.note(4);
+  jukebox.mute(!on);
 });
 
 /* ---------- the street ---------- */
@@ -103,6 +103,38 @@ function openDoor(g, b) {
   setTimeout(() => { busy = false; enter(g, b, false); }, calm ? 50 : 900);
 }
 
+/* ---------- the songs, in YouTube's own player ---------- */
+const jukebox = (() => {
+  let player, loaded = false, wanted = null, playing = false, backup = 0, fallback = null;
+  const idOf = s => (String(s || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([\w-]{11})(?![\w-])/) || [])[1];
+  const useBackup = () => { if (fallback && !playing) Sound.play(fallback, .05); };
+  const onState = e => {
+    if (e.data === 1) { playing = true; clearTimeout(backup); if (fallback) Sound.stop(); else player.pauseVideo(); }
+    if (e.data === 0 && fallback) { player.seekTo(0); player.playVideo(); }
+  };
+  function fetchPlayer() {
+    if (loaded) return; loaded = true;
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player("yt", { width: 320, height: 200, host: "https://www.youtube-nocookie.com", playerVars: { playsinline: 1, rel: 0 },
+        events: { onReady: () => { player.ok = true; if (wanted) player.cueVideoById(wanted); if (fallback) player.playVideo(); if (!Sound.isOn()) player.mute(); }, onStateChange: onState, onError: () => { playing = false; room.classList.remove("has-video"); useBackup(); } } });
+    };
+    document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api", onerror: () => { loaded = false; } }));
+  }
+  return {
+    // Get the song ready while she plays the game, so it can start right on the reveal.
+    cue(g) { const id = idOf(g.song); playing = false; fallback = null; wanted = id ? { videoId: id, startSeconds: g.songStart || 0 } : null; if (!id) return; fetchPlayer(); if (player && player.ok) player.cueVideoById(wanted); },
+    play(g, delay) {
+      fallback = g.theme;
+      if (!wanted) return void Sound.play(g.theme, delay);
+      room.classList.add("has-video");
+      if (player && player.ok) player.playVideo();
+      backup = setTimeout(useBackup, 2500);
+    },
+    stop() { clearTimeout(backup); fallback = null; wanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
+    mute(m) { if (player && player.ok) m ? player.mute() : player.unMute(); },
+  };
+})();
+
 /* ---------- the passcode ---------- */
 const gate = $("#gate"), word = $("#gate-word"), plainWord = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 let knocking = null, misses = 0;
@@ -136,7 +168,7 @@ function enter(g, from, seen) {
   const r = from && from.getBoundingClientRect();
   room.style.setProperty("--x", r ? `${r.left + r.width / 2}px` : "50%"); room.style.setProperty("--y", r ? `${r.top + r.height * .75}px` : "50%");
   giftEl.hidden = true; dock.hidden = true; play.hidden = false; play.replaceChildren(); sparks.length = 0;
-  room.showModal(); sizeSparks(); Sound.whoosh();
+  room.showModal(); sizeSparks(); Sound.whoosh(); jukebox.cue(g);
   if (seen) return reveal(g, true);
   play.innerHTML = `<h2 id="room-title">${t.say}</h2><div class="stage"></div>`;
   let done = false;
@@ -146,13 +178,12 @@ function enter(g, from, seen) {
 }
 
 // Card one: bold lines, one per beat, then a drumroll.
-const paints = [["#ffd873", "#232d6e"], ["#ff5f7e", "#3a0b1c"], ["#9ff0cf", "#0f4038"], ["#b9a5ff", "#231452"], ["#ffb3bf", "#8c1c3a"]];
 function buildUp(g) {
   const lines = g.countdown && g.countdown.length ? g.countdown : ["Ready?"];
   const beat = 60000 / Sound.track(g.theme).bpm; let step = beat * 2; while (step < 900) step += beat;
   room.classList.add("hushed");
   play.innerHTML = `<p class="flash" id="room-title"></p>`;
-  const el = $(".flash", play), paint = i => { const [bg, fg] = paints[i % paints.length]; room.style.setProperty("--card", bg); room.style.setProperty("--on", fg); };
+  const paints = (Reveals[g.theme] || Reveals.present).cards, el = $(".flash", play), paint = i => { const [bg, fg] = paints[i % paints.length]; room.style.setProperty("--card", bg); room.style.setProperty("--on", fg); };
   lines.forEach((l, i) => later(() => { paint(i); el.textContent = l; el.dataset.turn = i % 3; again(el, "slam"); Sound.beat(i); }, i * step));
   const roll = lines.length * step;
   later(() => { paint(lines.length); el.textContent = g.big ? "Here it comes" : "It\u2019s\u2026"; again(el, "slam"); Sound.drum(1.15); later(() => el.classList.add("shiver"), 350); }, roll);
@@ -169,22 +200,33 @@ function reveal(g, seen) {
   room.classList.add("shown"); room.classList.toggle("grand", !!g.big); room.classList.toggle("fresh", !seen);
   giftEl.className = ""; giftEl.replaceChildren(); giftEl.hidden = false;
   const add = (tag, props) => giftEl.appendChild(Object.assign(document.createElement(tag), props));
+  const show = Reveals[g.theme] || Reveals.present;
   if (g.big) add("div", { className: "rays" });
+  if (show.stay) add("div", { className: "stay", innerHTML: show.stay() });
+  const edge = innerWidth < 700 ? 9 : 24; // keep what falls at the sides, off the words
+  if (show.bits.length) add("div", { className: "flurry bits", innerHTML: Array.from({ length: Math.round(Math.min(26, innerWidth / 45 + 6)) }, (_, i) => `<i style="left:${i % 2 ? 100 - edge * Math.random() - 3 : edge * Math.random() - 1}%;--s:${24 + Math.random() * 26}px;--t:${4 + Math.random() * 4}s;--w:${(seen ? -1 : .6) * Math.random() * 6}s;--r:${Math.random() * 500 - 250}deg">${show.bits[i % show.bits.length]}</i>`).join("") });
+  if (!seen && !calm) { const act = add("div", { className: "act", innerHTML: show.act() }); later(() => act.remove(), 2600); }
+  if (g.date.endsWith("-12-25")) {
+    room.classList.add("xmas");
+    const c = ["#ffd873", "#ff6b7f", "#7df0c0", "#8fe3ff", "#ffa8e0"], n = Math.max(9, Math.round(innerWidth / 70));
+    add("div", { className: "garland", innerHTML: Array.from({ length: n }, (_, i) => `<i style="left:${(i + .5) * 100 / n}%;--c:${c[i % 5]};--d:${(i % 3) * .25}s"></i>`).join("") });
+    add("div", { className: "flurry", innerHTML: Array.from({ length: 46 }, () => `<i style="left:${Math.random() * 100}%;--s:${6 + Math.random() * 12}px;--t:${3.5 + Math.random() * 4}s;--w:${-Math.random() * 7}s"></i>`).join("") });
+  }
   add("div", { className: "prize", innerHTML: Art.svg(g.theme) });
   const h = add("h2", { id: "room-title", textContent: g.gift, tabIndex: -1 });
   if (g.photo) add("img", { src: g.photo, alt: "" });
   add("p", { className: "note", textContent: g.note });
   if (g.link) add("a", { className: "plain", href: g.link, target: "_blank", rel: "noopener", textContent: g.linkText || "Open your gift" });
-  add("p", { className: "playing", innerHTML: bars }).append(`Playing: ${track.name}`);
+  add("p", { className: "playing", innerHTML: bars }).append(`Playing: ${g.song ? g.songName || "your song" : track.name}`);
   const b = add("button", { type: "button", className: "pill", textContent: "Next" });
   b.onclick = () => showSquirrels(g, seen);
   room.scrollTop = 0; h.focus({ preventScroll: true });
-  if (seen) { Sound.ready(); Sound.play(g.theme, .15); return; }
-  sizeSparks(); burst(.5, .35, 130);
-  if (!g.big) { Sound.crash(); Sound.play(g.theme, .02); later(() => burst(.2, .4, 50), 350); later(() => burst(.8, .4, 50), 550); return; }
+  if (seen) { Sound.ready(); jukebox.play(g, .15); return; }
+  sizeSparks(); show.sound(); later(() => burst(.5, .35, 110), show.later || 500);
+  if (!g.big) { later(() => { Sound.crash(); jukebox.play(g, .02); }, show.later || 350); later(() => burst(.2, .4, 40), 1000); later(() => burst(.8, .4, 40), 1250); return; }
   // Christmas Day and January 2 keep going.
   const final = g === last;
-  Sound.fanfare(); Sound.play(g.theme, 2);
+  Sound.fanfare(); later(() => jukebox.play(g, .05), 1900);
   for (let i = 0; i < (final ? 24 : 14); i++) later(() => burst(.08 + Math.random() * .84, .1 + Math.random() * .45, final ? 60 : 45, final || i % 2 === 0), 400 + i * 480);
 }
 
@@ -201,8 +243,9 @@ function showSquirrels(g, seen) {
   room.classList.remove("fresh"); room.classList.add("raining"); giftEl.className = "squirrels"; giftEl.replaceChildren();
   const panel = giftEl.appendChild(document.createElement("div")); panel.className = "panel";
   const add = (tag, props) => panel.appendChild(Object.assign(document.createElement(tag), props));
-  add("div", { className: "star-squirrel", innerHTML: Art.squirrel(id) });
-  const h = add("h2", { id: "room-title", textContent: `It's raining ${kind.many}!`, tabIndex: -1 });
+  add("div", { className: "pair", innerHTML: `<div class="star-squirrel">${Art.squirrel(id)}</div><img src="chungus.webp" alt="">` });
+  const h = add("h2", { id: "room-title", textContent: `Daily squirrel fact from ${FROM}`, tabIndex: -1 });
+  add("p", { className: "species", textContent: `Today it's raining ${kind.many}` });
   add("p", { className: "note", textContent: g.fact || "" });
   const b = add("button", { type: "button", className: "pill", textContent: seen ? "Back to the street" : "Put it in the basket" });
   b.onclick = () => seen ? room.close() : drop(g, b);
@@ -231,7 +274,7 @@ function drop(g, b) {
   }, calm ? 500 : 1300);
   later(() => { room.close(); if (after.length === gifts.length) openBasket(); }, calm ? 2200 : 3100);
 }
-function leave() { clearTimers(); rain.replaceChildren(); Sound.hush(); sparks.length = 0; giftEl.classList.remove("leaving"); refresh(); }
+function leave() { clearTimers(); rain.replaceChildren(); Sound.hush(); jukebox.stop(); sparks.length = 0; giftEl.classList.remove("leaving"); refresh(); }
 room.addEventListener("close", leave);
 document.querySelectorAll("dialog .close").forEach(b => b.onclick = () => b.closest("dialog").close());
 
@@ -287,7 +330,6 @@ function tickSparks() {
 }
 
 /* ---------- the themes ---------- */
-const flame = `<svg viewBox="0 0 100 140" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0c8 34 46 50 46 96 0 28-20 44-46 44S4 124 4 96c0-20 12-30 18-44 4 10 8 14 14 16C32 44 44 24 50 0z" fill="var(--f)"/></svg>`;
 const themes = {
   chocolate: {
     say: "Snap off a piece",
@@ -325,22 +367,25 @@ const themes = {
       b.onclick = () => { if (n > 1) return; n++; Sound.ding(); again(b, "press"); if (n === 1) { f.classList.add("someone"); say("Someone's there. Ring again!"); } else { say("Delivery!"); later(() => { f.classList.add("ajar"); Sound.creak(); }, 600); finish(2100); } };
     },
   },
-  spicy: {
-    say: "Turn up the heat",
+  noodles: {
+    say: "Feed the goat",
     make(stage, finish, say) {
-      const chili = `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M30 10c6 14-8 27-26 25 12-5 13-14 16-24z"/><path d="M24 12q2-6 9-8" fill="none" stroke-width="4" stroke-linecap="round"/></svg>`;
-      stage.innerHTML = `<div class="flames">${flame.repeat(9)}</div><button type="button" class="pot" aria-label="Turn up the heat">${Art.svg("spicy")}<span class="meter">${chili.repeat(5)}</span></button>`;
-      const b = $(".pot", stage), lines = ["Warm", "Hot", "Really hot", "Too hot", "THE GOAT CAN TAKE IT"]; let n = 0;
-      b.onclick = () => { if (n >= 5) return; n++; room.style.setProperty("--heat", n); stage.querySelectorAll(".meter svg")[n - 1].classList.add("on"); say(lines[n - 1]); again(b, "shake"); n === 5 ? Sound.fire() : Sound.sizzle(n); if (n === 5) finish(1500); };
+      stage.innerHTML = `<button type="button" class="feast" aria-label="Slurp the noodles"><svg viewBox="0 0 440 290" aria-hidden="true"><svg class="eater" x="0" y="30" width="288" height="240" viewBox="0 0 240 200" overflow="visible">${Art.goat().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg><g class="slurping" fill="none" stroke-linecap="round"><path d="M262 124q30 34 70 70M264 122q44 18 84 72M260 126q16 46 54 70" stroke="#ff9d3b" stroke-width="9"/><path class="flow" d="M262 124q30 34 70 70M264 122q44 18 84 72M260 126q16 46 54 70" stroke="#ffd08f" stroke-width="3"/></g><g class="heap"><path d="M270 208q4-34 26-28t34-8 34 8 26 28z" fill="#ff9d3b"/><path d="M280 204q8-22 22-14t26-4 24 8 26 10" fill="none" stroke="#e0701c" stroke-width="5"/></g><path d="M254 202h172c0 44-24 66-50 76h-72c-26-10-50-32-50-76z" fill="#1d1216"/><path d="M260 222h160l-4 16H265z" fill="#e0314b"/></svg></button>`;
+      const b = $(".feast", stage); let n = 0;
+      b.onclick = () => { if (n >= 5) return; n++; b.style.setProperty("--n", n); again(b, "gulp"); Sound.slurp(); say(["Mmm", "So good", "Keep going", "Last bite", "All gone!"][n - 1]); if (n === 5) { b.classList.add("empty"); finish(1000); } };
     },
   },
-  glow: {
-    say: "Pull the cord",
+  blindbox: {
+    say: "Shake the boxes",
     make(stage, finish, say) {
-      stage.innerHTML = `<div class="lamp"><i class="cone"></i><button type="button" class="cord" aria-label="Turn off the lamp"></button></div><button type="button" class="shy" aria-label="Open the glowing box" disabled>${Art.svg("glow")}</button>`;
-      const c = $(".cord", stage), box = $(".shy", stage);
-      c.onclick = () => { if (!box.disabled) return; Sound.lamp(); Sound.spooky(); room.classList.add("dark"); box.disabled = false; say("Something's glowing. Tap it"); later(() => box.focus({ focusVisible: false }), 100); };
-      let n = 0; box.onclick = () => { if (n >= 3) return; n++; Sound.note(n * 2); again(box, "shake"); room.style.setProperty("--glow", n); if (n === 3) finish(900); };
+      const tint = [0, 120, 45, 220, 300];
+      stage.innerHTML = `<div class="shelf">${tint.map((h, i) => `<button type="button" aria-label="Mystery box ${i + 1}" style="filter:hue-rotate(${h}deg)"><span>${Art.svg("blindbox")}</span></button>`).join("")}</div>`;
+      const shaken = new Set();
+      stage.querySelectorAll(".shelf button").forEach((b, i) => b.onclick = () => {
+        if (shaken.size >= 4) return; shaken.add(i); again($("span", b), "jiggle"); Sound.rattle();
+        say(["Something's in there", "Not that one", "Ooh, maybe", "That's the one!"][shaken.size - 1]);
+        if (shaken.size === 4) { b.classList.add("chosen"); later(() => Sound.note(6), 350); finish(1400); }
+      });
     },
   },
   takeout: {

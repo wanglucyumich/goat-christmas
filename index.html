@@ -8,7 +8,7 @@
 <title>Hi, Goat</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 16 16 4l13 12v13H3z' fill='%23e0314b'/%3E%3Cpath d='M3 16 16 4l13 12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 29V18h8v11z' fill='%23ffd873'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
@@ -46,6 +46,7 @@
   <div id="play"></div>
   <div id="gift" hidden></div>
   <div id="dock" hidden><div id="dock-basket"></div><p id="dock-count" role="status"></p></div>
+  <div id="jukebox"><div id="yt"></div></div>
   <canvas id="sparks" aria-hidden="true"></canvas>
   <button class="close" type="button" aria-label="Back to the street"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
 </dialog>
@@ -73,9 +74,10 @@
 <noscript>This calendar needs JavaScript turned on to open its doors.</noscript>
 <!-- Always fetch the latest gifts, so edits show up straight away -->
 <script>document.write('<script src="gifts.js?' + Date.now() + '"><\/script>')</script>
-<script src="art.js?v=4"></script>
-<script src="sound.js?v=4"></script>
-<script src="app.js?v=4"></script>
-<script src="story.js?v=4"></script>
+<script src="art.js?v=6"></script>
+<script src="sound.js?v=6"></script>
+<script src="reveals.js?v=6"></script>
+<script src="app.js?v=6"></script>
+<script src="story.js?v=6"></script>
 </body>
 </html>
