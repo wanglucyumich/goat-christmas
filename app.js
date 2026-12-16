@@ -107,7 +107,9 @@ function openDoor(g, b) {
 const jukebox = (() => {
   let player, loaded = false, wanted = null, playing = false, backup = 0, fallback = null;
   const idOf = s => (String(s || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([\w-]{11})(?![\w-])/) || [])[1];
-  const useBackup = () => { if (fallback && !playing) Sound.play(fallback, .05); };
+  // YouTube reports "not started" while an ad runs, but its clock moves. Stay quiet then, so nothing plays over it.
+  const rolling = () => { try { return player.getPlayerState() === 3 || player.getCurrentTime() > (wanted ? wanted.startSeconds : 0) + .1; } catch { return false; } };
+  const useBackup = () => { if (fallback && !playing && !rolling()) Sound.play(fallback, .05); };
   const onState = e => {
     if (e.data === 1) { playing = true; clearTimeout(backup); if (fallback) Sound.stop(); else player.pauseVideo(); }
     if (e.data === 0 && fallback) { player.seekTo(0); player.playVideo(); }
@@ -116,7 +118,7 @@ const jukebox = (() => {
     if (loaded) return; loaded = true;
     window.onYouTubeIframeAPIReady = () => {
       player = new YT.Player("yt", { width: 320, height: 200, host: "https://www.youtube-nocookie.com", playerVars: { playsinline: 1, rel: 0 },
-        events: { onReady: () => { player.ok = true; if (wanted) player.cueVideoById(wanted); if (fallback) player.playVideo(); if (!Sound.isOn()) player.mute(); }, onStateChange: onState, onError: () => { playing = false; room.classList.remove("has-video"); useBackup(); } } });
+        events: { onReady: () => { player.ok = true; if (wanted) player.cueVideoById(wanted); if (fallback) player.playVideo(); if (!Sound.isOn()) player.mute(); }, onStateChange: onState, onError: () => { playing = false; wanted = null; room.classList.remove("has-video"); useBackup(); } } });
     };
     document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api", onerror: () => { loaded = false; } }));
   }
@@ -128,7 +130,7 @@ const jukebox = (() => {
       if (!wanted) return void Sound.play(g.theme, delay);
       room.classList.add("has-video");
       if (player && player.ok) player.playVideo();
-      backup = setTimeout(useBackup, 2500);
+      backup = setTimeout(useBackup, 4000);
     },
     stop() { clearTimeout(backup); fallback = null; wanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
     mute(m) { if (player && player.ok) m ? player.mute() : player.unMute(); },
