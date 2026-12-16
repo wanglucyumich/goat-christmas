@@ -28,7 +28,7 @@ html.locked{overflow:hidden}.locked body>:not(#front){visibility:hidden}
 #front-note{margin-top:1rem;font-size:1.35rem;font-weight:600}
 #front #front-word{max-width:22rem}
 #front::after{content:"";position:fixed;left:-5vw;right:-5vw;bottom:0;height:17vh;background:var(--snow);border-radius:50% 50% 0 0/26px 26px 0 0}
-#front-goat{position:fixed;left:50%;translate:-50% 0;bottom:11vh;width:min(38vh,62vw);z-index:1}#front-goat svg{width:100%;overflow:visible}#front-goat .hop{animation:hop .5s}
+#front-goat{position:fixed;left:50%;translate:-50% 0;bottom:11vh;width:min(32vh,62vw);z-index:1}#front-goat svg{width:100%;overflow:visible}#front-goat .hop{animation:hop .5s}
 @media(max-height:560px){#front-goat{display:none}}
 
 /* ---------- the walk ---------- */
