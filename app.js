@@ -138,7 +138,7 @@ const jumpTo = (c, d, start) => { if (start && d.duration > 45000 && d.position 
 const ranOut = d => d.isPaused && d.duration && (d.position === 0 || d.duration - d.position < 400);
 
 const jukebox = (() => {
-  let player, loaded = false, wanted = null, start = 0, set = false, playing = false, backup = 0, fallback = null, watch = 0;
+  let player, loaded = false, wanted = null, start = 0, set = false, playing = false, backup = 0, fallback = null, watch = 0, sawAd = false;
   const idOf = s => (String(s || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([\w-]{11})(?![\w-])/) || [])[1];
   // YouTube reports "not started" while an ad runs, but its clock moves.
   const rolling = () => { try { return player.getPlayerState() === 3 || player.getCurrentTime() > .1; } catch { return false; } };
@@ -154,7 +154,11 @@ const jukebox = (() => {
     if (e.data === 0 && fallback) { player.seekTo(start, true); player.playVideo(); }
   };
   // During the game the player stays out of sight unless an ad is running. Ads are always shown, never hidden.
-  const warm = () => { clearInterval(watch); watch = setInterval(() => room.classList.toggle("ad", !fallback && adOn()), 200); };
+  const warm = () => { clearInterval(watch); watch = setInterval(() => {
+    if (adOn()) sawAd = true;
+    // Two ads can run back to back, so keep the player up until the song itself starts.
+    room.classList.toggle("ad", !!wanted && sawAd && !set && !fallback);
+  }, 200); };
   const load = () => { if (wanted && player && player.ok) { player.loadVideoById(wanted); if (!Sound.isOn()) player.mute(); warm(); } };
   function fetchPlayer() {
     if (loaded) return; loaded = true;
@@ -185,16 +189,24 @@ const jukebox = (() => {
     // Get the song ready while she plays the game, so it can start right on the reveal.
     cue(g) {
       const track = spotifyOf(g.song), id = track ? null : idOf(g.song);
-      playing = set = jumped = false; fallback = null; start = spStart = g.songStart || 0;
+      playing = set = jumped = sawAd = false; fallback = null; start = spStart = g.songStart || 0;
       wanted = id || null; spWanted = track ? `spotify:track:${track}` : null; kind(track ? "sp" : "yt");
       if (track) { if (sp) { spReady = false; sp.loadUri(spWanted); } else spFetch(); }
       if (id) { fetchPlayer(); load(); }
+    },
+    // Calls back once any ads are over. Gives up after 75 seconds so a stuck ad can't block the present.
+    afterAds(go, waiting) {
+      const until = Date.now() + 75000, busy = () => wanted && sawAd && !set && Date.now() < until;
+      if (!busy()) return go();
+      waiting();
+      const check = () => busy() ? later(check, 200) : go();
+      check();
     },
     play(g, delay) {
       fallback = g.theme;
       if (!wanted && !spWanted) return void Sound.play(g.theme, delay);
       room.classList.remove("ad"); room.classList.add("has-video");
-      if (spWanted) { if (spReady && Sound.isOn()) sp.play(); } else if (player && player.ok && !adOn()) player.playVideo();
+      if (spWanted) { if (spReady && Sound.isOn()) sp.play(); } else if (player && player.ok && (set || !sawAd)) player.playVideo();
       backup = setTimeout(useBackup, 4000);
     },
     stop() { clearTimeout(backup); clearInterval(watch); if (spWanted && sp) sp.pause(); fallback = null; wanted = null; spWanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
@@ -239,7 +251,11 @@ function enter(g, from, seen) {
   if (seen) return reveal(g, true);
   play.innerHTML = `<h2 id="room-title">${t.say}</h2><div class="stage"></div>`;
   let done = false;
-  const finish = (wait = 800) => { if (done) return; done = true; later(() => buildUp(g), calm ? 0 : wait); };
+  const finish = (wait = 800) => { if (done) return; done = true;
+    later(() => jukebox.afterAds(() => buildUp(g), () => {
+      play.innerHTML = `<div class="hold"><div class="hold-goat">${Art.goat()}</div><h2 id="room-title">Hold your horses, goat</h2><p>Your present is right after this ad. Tap Skip as soon as you can.</p></div>`;
+    }), calm ? 0 : wait);
+  };
   t.make($(".stage", play), finish, s => { $("#room-title").textContent = s; });
   const first = $(".stage button", play); if (first) first.focus({ focusVisible: false });
 }
