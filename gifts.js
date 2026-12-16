@@ -6,7 +6,7 @@
      date    the day its door unlocks (year-month-day)
      passcode  the secret word she types to unlock the door. Capitals and spaces
              don't matter. "" means no passcode
-     song    a YouTube link. It plays when the present is revealed. "" uses the
+     song    a YouTube or Spotify song link. It plays when the present is revealed. "" uses the
              calendar's own music instead
      songName  what it says under the present
      songStart  optional: how many seconds into the video to start, like 45
@@ -39,6 +39,8 @@
    Want more days? Copy a block, paste it, change the date.
    ===================================================================== */
 
+const SITE_NAME = "Goat Christmas";
+const SITE_PASSCODE = "goblue!"; // typed once to get into the site. "" turns it off
 const NAME = "Rachel";
 const FROM = "Chungus";
 

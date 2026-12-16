@@ -27,6 +27,28 @@ document.querySelectorAll(".sound").forEach(b => b.onclick = () => {
   jukebox.mute(!on);
 });
 
+const plainWord = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+document.title = SITE_NAME;
+
+/* ---------- the front door of the whole site ---------- */
+const front = $("#front"), IN = "goat-christmas-in";
+let inside = !SITE_PASSCODE || !document.documentElement.classList.contains("locked");
+const letIn = () => { inside = true; document.documentElement.classList.remove("locked"); if (front.open) front.close(); };
+if (inside) letIn(); else {
+  $("#front-title").textContent = SITE_NAME; $("#front-goat").innerHTML = Art.goat();
+  front.showModal(); $("#front-word").focus();
+  // Escape closes a dialog by default. Not this one.
+  front.addEventListener("cancel", e => e.preventDefault());
+  front.addEventListener("close", () => { if (!inside) front.showModal(); });
+  let tries = 0;
+  $("#front-form").onsubmit = e => {
+    e.preventDefault();
+    if (plainWord($("#front-word").value) === plainWord(SITE_PASSCODE)) { try { localStorage.setItem(IN, "1"); } catch {} Sound.ready(); Sound.unlock(); letIn(); return; }
+    Sound.baa(); again($("#front-form"), "shake"); again($("#front-goat svg"), "hop"); $("#front-word").select();
+    $("#front-note").textContent = ["Baaad passcode. Try again.", "That's not it either.", "Are you sure you're a goat?"][tries++ % 3];
+  };
+}
+
 /* ---------- the street ---------- */
 const town = $("#town");
 let columns = 0;
@@ -122,23 +144,39 @@ const jukebox = (() => {
     };
     document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api", onerror: () => { loaded = false; } }));
   }
+  /* Spotify: same idea with its own player. Without a Spotify login it plays a short preview. */
+  let sp, spReady = false, spAsked = false, spWanted = null;
+  const spotifyOf = s => (String(s || "").match(/spotify(?:\.com\/(?:intl-\w+\/)?track\/|:track:)(\w{22})/) || [])[1];
+  function spFetch() {
+    if (spAsked) return; spAsked = true;
+    window.onSpotifyIframeApiReady = api => api.createController($("#sp-frame"), { uri: spWanted, width: "100%", height: 152 }, c => {
+      sp = c;
+      c.addListener("ready", () => { spReady = true; if (fallback && spWanted) c.play(); });
+      c.addListener("playback_update", e => {
+        if (!spWanted) return; const d = e.data;
+        if (!d.isPaused && d.position > 0) { playing = true; clearTimeout(backup); if (fallback) Sound.stop(); else c.pause(); }
+      });
+    });
+    document.head.append(Object.assign(document.createElement("script"), { src: "https://open.spotify.com/embed/iframe-api/v1", onerror: () => { spAsked = false; } }));
+  }
+  const kind = k => { room.classList.toggle("by-spotify", k === "sp"); };
   return {
     // Get the song ready while she plays the game, so it can start right on the reveal.
-    cue(g) { const id = idOf(g.song); playing = false; fallback = null; wanted = id ? { videoId: id, startSeconds: g.songStart || 0 } : null; if (!id) return; fetchPlayer(); if (player && player.ok) player.cueVideoById(wanted); },
+    cue(g) { const track = spotifyOf(g.song), id = track ? null : idOf(g.song); playing = false; fallback = null; spWanted = track ? `spotify:track:${track}` : null; kind(track ? "sp" : "yt"); if (track) { wanted = null; if (sp) { spReady = false; sp.loadUri(spWanted); } else spFetch(); return; } wanted = id ? { videoId: id, startSeconds: g.songStart || 0 } : null; if (!id) return; fetchPlayer(); if (player && player.ok) player.cueVideoById(wanted); },
     play(g, delay) {
       fallback = g.theme;
-      if (!wanted) return void Sound.play(g.theme, delay);
+      if (!wanted && !spWanted) return void Sound.play(g.theme, delay);
       room.classList.add("has-video");
-      if (player && player.ok) player.playVideo();
+      if (spWanted) { if (spReady) sp.play(); } else if (player && player.ok) player.playVideo();
       backup = setTimeout(useBackup, 4000);
     },
-    stop() { clearTimeout(backup); fallback = null; wanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
+    stop() { clearTimeout(backup); if (spWanted && sp) sp.pause(); fallback = null; wanted = null; spWanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
     mute(m) { if (player && player.ok) m ? player.mute() : player.unMute(); },
   };
 })();
 
 /* ---------- the passcode ---------- */
-const gate = $("#gate"), word = $("#gate-word"), plainWord = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const gate = $("#gate"), word = $("#gate-word");
 let knocking = null, misses = 0;
 function askPasscode(g, b) {
   knocking = [g, b]; misses = 0; word.value = "";

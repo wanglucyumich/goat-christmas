@@ -15,7 +15,6 @@ const N = captions.length;
 $("#captions").innerHTML = captions.map((_, i) => `<div class="caption">${i ? "<h2></h2>" : "<h1></h1>"}<p></p>${i === 0 ? `<button type="button" class="pill" id="start">Start trotting</button>` : i === N - 1 ? `<button type="button" class="pill" id="arrive">See your street</button>` : ""}</div>`).join("");
 const caps = [...document.querySelectorAll(".caption")];
 caps.forEach((c, i) => { c.firstElementChild.textContent = captions[i][0]; $("p", c).textContent = captions[i][1]; });
-document.title = captions[0][0];
 
 const tree = (at, s = 1, b = 0) => `<div class="pine" style="left:${at}vw;--s:${s};--b:${b}px">${Art.tree}</div>`;
 const prop = (k, cls, html) => `<div class="prop ${cls}" style="--k:${k}">${html}</div>`;

@@ -1,10 +1,14 @@
-# Rachel Street
+# Goat Christmas
 
 A little advent calendar. An opening walk, then a street where one door opens each day from December 24 to January 2. Every present goes into a basket.
 
 ## Change the presents
 
 Open `gifts.js`, click the pencil, edit the words between the quotes, and commit. The site updates a minute or two later. The top of the file explains every option.
+
+## Passcodes
+
+The whole site has a passcode, `SITE_PASSCODE`, and so does each door. All of them are in `gifts.js`. They keep the surprise on the page, but they don't hide the files in this repository.
 
 ## Check every door early
 
