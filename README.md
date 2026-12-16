@@ -15,4 +15,5 @@ Add `?preview` to the end of the site's address. Every door opens and nothing is
 - Doors unlock at midnight on the visitor's own device.
 - Opened doors are remembered in that browser only.
 - This repository is public, so anyone who finds it can read `gifts.js`.
+- Each door needs its date to arrive and its passcode typed in. The passcodes are in `gifts.js`.
 - All the sounds and music are made by `sound.js`. There are no audio files.

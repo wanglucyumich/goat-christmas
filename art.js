@@ -65,5 +65,36 @@ ${leg(54, 1, b)}${leg(126, 2, b)}<g class="load"></g>
 <path d="M132 92q20 18 50 6l2 16q-30 14-56-4z" fill="${s}"/><path class="tail" d="M136 104l-26 34 20 6 20-32z" fill="${s2}"/></svg>`; };
 
 const scooter = `<svg viewBox="0 0 160 120" aria-hidden="true"><rect x="4" y="14" width="52" height="46" rx="6" fill="#e0314b"/><path d="M4 30h52" stroke="#fff" stroke-width="7"/><path d="M14 62h66l14 22h22L104 34h-12" fill="none" stroke="#2b2140" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 66h62l16 24H18q-12-10-4-24z" fill="#fff"/><circle cx="34" cy="98" r="17" fill="#2b2140"/><circle cx="34" cy="98" r="7" fill="#fff"/><circle cx="124" cy="98" r="17" fill="#2b2140"/><circle cx="124" cy="98" r="7" fill="#fff"/><path d="M96 34l14 3" stroke="#2b2140" stroke-width="9" stroke-linecap="round"/></svg>`;
-return { house, tree, item, basket, goat, scooter, svg: t => `<svg viewBox="0 0 100 100" aria-hidden="true">${item(t)}</svg>` };
+/* Squirrels, all on a 120 by 120 square */
+const squirrels = {
+  gray: { many: "eastern gray squirrels", fur: "#8f929c", belly: "#f4f2ee", tail: "#a9adb8", size: 1 },
+  red: { many: "Eurasian red squirrels", fur: "#c4502a", belly: "#fff1e0", tail: "#d8693c", tufts: true, size: .95 },
+  fox: { many: "fox squirrels", fur: "#9a6b42", belly: "#f0964a", tail: "#c9793c", size: 1.1 },
+  california: { many: "California ground squirrels", fur: "#a58a68", belly: "#efe0c4", tail: "#ff6a3c", slim: true, spots: "#e8dcc4", size: .95 },
+  arctic: { many: "Arctic ground squirrels", fur: "#a8794c", belly: "#efc48c", tail: "#8a6240", slim: true, spots: "#fff", size: .95 },
+  flying: { many: "flying squirrels", fly: true, size: 1.15 },
+  pygmy: { many: "African pygmy squirrels", fur: "#8f8a56", belly: "#ece6c0", tail: "#a5a06a", slim: true, size: .42 },
+  giant: { many: "Indian giant squirrels", fur: "#7a2340", belly: "#f6dcae", tail: "#2d1a2c", tip: "#f0a04a", ear: "#e8843a", size: 1.8 },
+  chipmunk: { many: "eastern chipmunks", fur: "#b5703a", belly: "#fff1de", tail: "#8a5630", slim: true, stripes: true, cheeks: true, size: .7 },
+  americanred: { many: "American red squirrels", fur: "#a84e2e", belly: "#ffffff", tail: "#bd6238", line: "#3a1f1a", size: .9 },
+};
+const squirrel = id => {
+  const q = squirrels[id] || squirrels.gray;
+  if (q.fly) return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><path d="M60 78c-10 10-12 26-6 40h12c6-14 4-30-6-40z" fill="#ff9fd0"/><path d="M14 30Q60 44 106 30 94 58 102 92 60 78 18 92 26 58 14 30z" fill="#ff7fc0"/><path d="M14 30Q60 44 106 30 98 48 98 60 60 70 22 60 22 48 14 30z" fill="#ffa6d6"/><g fill="#ffd9ee"><circle cx="13" cy="29" r="6"/><circle cx="107" cy="29" r="6"/><circle cx="18" cy="93" r="6"/><circle cx="102" cy="93" r="6"/></g><ellipse cx="60" cy="60" rx="17" ry="28" fill="#ff5fb0"/><path d="M44 18q0-12 8-8zM76 18q0-12-8-8z" fill="#ff5fb0"/><circle cx="60" cy="28" r="19" fill="#ff7fc0"/><circle cx="51" cy="26" r="6.500" fill="#2b1030"/><circle cx="69" cy="26" r="6.500" fill="#2b1030"/><circle cx="53" cy="24" r="2" fill="#fff"/><circle cx="71" cy="24" r="2" fill="#fff"/><ellipse cx="60" cy="37" rx="3.500" ry="2.500" fill="#2b1030"/></svg>`;
+  const ear = q.ear || q.fur;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">` +
+    (q.slim ? `<path d="M52 106C24 108 12 86 22 56" fill="none" stroke="${q.tail}" stroke-width="17" stroke-linecap="round"/>` : `<path d="M50 112C6 112-4 60 12 30 22 8 54 8 54 30c0 14-13 16-11 30 2 16 18 24 18 46z" fill="${q.tail}"/>`) +
+    (q.tip ? `<path d="M12 30C22 8 54 8 54 30c0 9-5 13-8 18C36 34 22 30 12 30z" fill="${q.tip}"/>` : "") +
+    (q.tufts ? `<path d="M60 26 56 2l14 18zM80 22 84 0l8 22z" fill="${q.tail}"/>` : "") +
+    `<ellipse cx="66" cy="27" rx="7" ry="10" fill="${ear}"/><ellipse cx="84" cy="26" rx="7" ry="10" fill="${ear}"/>
+    <ellipse cx="66" cy="84" rx="26" ry="29" fill="${q.fur}"/><ellipse cx="76" cy="88" rx="15" ry="22" fill="${q.belly}"/>` +
+    (q.line ? `<path d="M62 66q-5 18 2 38" fill="none" stroke="${q.line}" stroke-width="4" stroke-linecap="round"/>` : "") +
+    (q.stripes ? `<path d="M54 62q-9 20-2 42" fill="none" stroke="#3a1f1a" stroke-width="10" stroke-linecap="round"/><path d="M54 64q-8 18-2 38" fill="none" stroke="#fff1de" stroke-width="4" stroke-linecap="round"/>` : "") +
+    (q.spots ? `<g fill="${q.spots}"><circle cx="50" cy="72" r="2.500"/><circle cx="56" cy="82" r="2.500"/><circle cx="48" cy="90" r="2.500"/><circle cx="57" cy="96" r="2.500"/></g>` : "") +
+    `<circle cx="78" cy="47" r="21" fill="${q.fur}"/><ellipse cx="93" cy="54" rx="${q.cheeks ? 15 : 10}" ry="${q.cheeks ? 13 : 8}" fill="${q.belly}"/>` +
+    (q.stripes ? `<path d="M66 38q14-8 30 2" fill="none" stroke="#fff1de" stroke-width="4" stroke-linecap="round"/>` : "") +
+    `<circle cx="85" cy="45" r="5" fill="#241420"/><circle cx="87" cy="43" r="1.800" fill="#fff"/><ellipse cx="102" cy="49" rx="3.500" ry="2.800" fill="#241420"/>
+    <path d="M70 76q12 10 24 4" fill="none" stroke="${q.fur}" stroke-width="9" stroke-linecap="round"/><path d="M90 74h18q0 16-9 20-9-4-9-20z" fill="#c98544"/><path d="M87 75q12-12 24 0z" fill="#7a4a2a"/><path d="M99 68v-5" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/><ellipse cx="74" cy="112" rx="18" ry="6" fill="${q.fur}"/></svg>`;
+};
+return { squirrel, squirrels, house, tree, item, basket, goat, scooter, svg: t => `<svg viewBox="0 0 100 100" aria-hidden="true">${item(t)}</svg>` };
 })();

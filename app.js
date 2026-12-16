@@ -94,10 +94,32 @@ function visit(g, b) {
     return;
   }
   if (opened.has(g.date)) return enter(g, b, true);
+  if (g.passcode) return askPasscode(g, b);
+  openDoor(g, b);
+}
+function openDoor(g, b) {
   busy = true; b.classList.remove("today"); b.classList.add("open");
   setTimeout(Sound.creak, 250);
   setTimeout(() => { busy = false; enter(g, b, false); }, calm ? 50 : 900);
 }
+
+/* ---------- the passcode ---------- */
+const gate = $("#gate"), word = $("#gate-word"), plainWord = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+let knocking = null, misses = 0;
+function askPasscode(g, b) {
+  knocking = [g, b]; misses = 0; word.value = "";
+  $("#gate-number").textContent = toDate(g.date).getDate();
+  gate.style.setProperty("--d", $(".door", b).style.getPropertyValue("--d"));
+  $("#gate-note").textContent = preview ? `Preview: it's \u201C${g.passcode}\u201D` : `${FROM} has today's secret word.`;
+  gate.showModal(); word.focus();
+}
+$("#gate-form").onsubmit = e => {
+  e.preventDefault(); const [g, b] = knocking;
+  if (plainWord(word.value) === plainWord(g.passcode)) { gate.close(); Sound.unlock(); openDoor(g, b); return; }
+  Sound.baa(); again($("#gate-form"), "shake"); word.select();
+  $("#gate-note").textContent = ["Baaad guess. Try again.", "Still no. Nice try, goat.", `Go ask ${FROM}.`][misses++ % 3];
+};
+$("#gate-cancel").onclick = () => gate.close();
 
 /* ---------- inside a house: the page becomes the present ---------- */
 const room = $("#room"), play = $("#play"), giftEl = $("#gift"), dock = $("#dock");
@@ -116,29 +138,19 @@ function enter(g, from, seen) {
   giftEl.hidden = true; dock.hidden = true; play.hidden = false; play.replaceChildren(); sparks.length = 0;
   room.showModal(); sizeSparks(); Sound.whoosh();
   if (seen) return reveal(g, true);
-  run = { taps: 0, from: Date.now(), secs: 1 }; card(0);
-  play.innerHTML = `<h2 id="room-title">${t.say}</h2><div class="stage"></div><button type="button" class="plain skip">Skip to the present</button>`;
+  play.innerHTML = `<h2 id="room-title">${t.say}</h2><div class="stage"></div>`;
   let done = false;
   const finish = (wait = 800) => { if (done) return; done = true; later(() => buildUp(g), calm ? 0 : wait); };
-  $(".skip", play).onclick = () => finish(0);
   t.make($(".stage", play), finish, s => { $("#room-title").textContent = s; });
-  ($(".stage button", play) || $(".skip", play)).focus({ focusVisible: false });
+  const first = $(".stage button", play); if (first) first.focus({ focusVisible: false });
 }
-
-// How she opened each present: taps and seconds. Used on the cards and the final totals.
-let stats = {}, run = { taps: 0, from: 0 };
-if (!preview) try { stats = JSON.parse(localStorage.getItem(KEY + "-stats")) || {}; } catch {}
-play.addEventListener("pointerdown", e => { if (e.target.closest(".stage button, .stage canvas")) run.taps++; });
-play.addEventListener("click", e => { if (!e.detail && e.target.closest(".stage button")) run.taps++; });
-const card = n => { [...$("#cards").children].forEach((c, i) => c.classList.toggle("on", i < n)); };
 
 // Card one: bold lines, one per beat, then a drumroll.
 const paints = [["#ffd873", "#232d6e"], ["#ff5f7e", "#3a0b1c"], ["#9ff0cf", "#0f4038"], ["#b9a5ff", "#231452"], ["#ffb3bf", "#8c1c3a"]];
 function buildUp(g) {
   const lines = g.countdown && g.countdown.length ? g.countdown : ["Ready?"];
   const beat = 60000 / Sound.track(g.theme).bpm; let step = beat * 2; while (step < 900) step += beat;
-  run.secs = Math.max(1, Math.round((Date.now() - run.from) / 1000));
-  room.classList.add("hushed"); card(1);
+  room.classList.add("hushed");
   play.innerHTML = `<p class="flash" id="room-title"></p>`;
   const el = $(".flash", play), paint = i => { const [bg, fg] = paints[i % paints.length]; room.style.setProperty("--card", bg); room.style.setProperty("--on", fg); };
   lines.forEach((l, i) => later(() => { paint(i); el.textContent = l; el.dataset.turn = i % 3; again(el, "slam"); Sound.beat(i); }, i * step));
@@ -151,8 +163,8 @@ function buildUp(g) {
 const bars = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
 function reveal(g, seen) {
   // Only counts once she has actually seen the present.
-  if (!seen) { opened.add(g.date); save(); stats[g.date] = { taps: run.taps, secs: run.secs }; if (!preview) try { localStorage.setItem(KEY + "-stats", JSON.stringify(stats)); } catch {} refresh(); }
-  const track = Sound.track(g.theme); room.style.setProperty("--beat", `${60 / track.bpm}s`); card(2);
+  if (!seen) { opened.add(g.date); save(); refresh(); }
+  const track = Sound.track(g.theme); room.style.setProperty("--beat", `${60 / track.bpm}s`);
   play.replaceChildren(); play.hidden = true; room.classList.remove("hushed");
   room.classList.add("shown"); room.classList.toggle("grand", !!g.big); room.classList.toggle("fresh", !seen);
   giftEl.className = ""; giftEl.replaceChildren(); giftEl.hidden = false;
@@ -165,7 +177,7 @@ function reveal(g, seen) {
   if (g.link) add("a", { className: "plain", href: g.link, target: "_blank", rel: "noopener", textContent: g.linkText || "Open your gift" });
   add("p", { className: "playing", innerHTML: bars }).append(`Playing: ${track.name}`);
   const b = add("button", { type: "button", className: "pill", textContent: "Next" });
-  b.onclick = () => score(g, seen);
+  b.onclick = () => showSquirrels(g, seen);
   room.scrollTop = 0; h.focus({ preventScroll: true });
   if (seen) { Sound.ready(); Sound.play(g.theme, .15); return; }
   sizeSparks(); burst(.5, .35, 130);
@@ -176,19 +188,27 @@ function reveal(g, seen) {
   for (let i = 0; i < (final ? 24 : 14); i++) later(() => burst(.08 + Math.random() * .84, .1 + Math.random() * .45, final ? 60 : 45, final || i % 2 === 0), 400 + i * 480);
 }
 
-// Card three: how she did, then into the basket.
-function score(g, seen) {
-  clearTimers(); card(3); Sound.beat(2);
-  const { taps = 0, secs = 1 } = stats[g.date] || {}, n = gifts.indexOf(g) + 1;
-  room.classList.remove("fresh"); giftEl.className = "score"; giftEl.replaceChildren();
-  const add = (tag, props) => giftEl.appendChild(Object.assign(document.createElement(tag), props));
-  add("div", { className: "prize", innerHTML: Art.svg(g.theme) });
-  const h = add("h2", { id: "room-title", textContent: taps ? `${taps} ${taps === 1 ? "tap" : "taps"}` : "Zero taps", tabIndex: -1 });
-  const time = `${secs} ${secs === 1 ? "second" : "seconds"}`;
-  add("p", { className: "note", textContent: !taps ? "You skipped straight to the present. Bold move, goat." : `That's what it took to open present number ${n}. It took you ${time}. ${secs < 12 ? "Impatient goat." : secs < 30 ? "Very professional goat." : "Goat who likes to savor things."}` });
+// Card three: a shower of one kind of squirrel, with a fact about it.
+const rain = $("#rain");
+function showSquirrels(g, seen) {
+  clearTimers();
+  const id = Art.squirrels[g.squirrel] ? g.squirrel : "gray", kind = Art.squirrels[id], src = `data:image/svg+xml,${encodeURIComponent(Art.squirrel(id))}`;
+  const px = Math.min(118, Math.max(72, innerWidth / 11)) * kind.size, many = Math.min(90, Math.round(innerWidth * innerHeight / (px * px * 2.6)) + 12);
+  rain.innerHTML = Array.from({ length: many }, (_, i) => {
+    const s = px * (.75 + Math.random() * .5), t = 2.6 + Math.random() * 2.6;
+    return `<img alt="" src="${src}" style="width:${s}px;left:${(i + Math.random()) / many * 108 - 6}vw;--t:${t}s;--wait:${Math.random() * -t + (i % 3) * .5}s;--turn:${(Math.random() < .5 ? -1 : 1) * (kind.fly ? 25 : 200 + Math.random() * 400)}deg;--slide:${kind.fly ? 30 : Math.random() * 12 - 6}vw">`;
+  }).join("");
+  room.classList.remove("fresh"); room.classList.add("raining"); giftEl.className = "squirrels"; giftEl.replaceChildren();
+  const panel = giftEl.appendChild(document.createElement("div")); panel.className = "panel";
+  const add = (tag, props) => panel.appendChild(Object.assign(document.createElement(tag), props));
+  add("div", { className: "star-squirrel", innerHTML: Art.squirrel(id) });
+  const h = add("h2", { id: "room-title", textContent: `It's raining ${kind.many}!`, tabIndex: -1 });
+  add("p", { className: "note", textContent: g.fact || "" });
   const b = add("button", { type: "button", className: "pill", textContent: seen ? "Back to the street" : "Put it in the basket" });
   b.onclick = () => seen ? room.close() : drop(g, b);
-  h.focus({ preventScroll: true }); sizeSparks(); burst(.5, .4, 40);
+  const prize = giftEl.appendChild(document.createElement("div")); prize.className = "prize"; prize.innerHTML = Art.svg(g.theme);
+  room.scrollTop = 0; h.focus({ preventScroll: true });
+  Sound.crash(); for (let i = 0; i < 9; i++) later(() => Sound.chitter(), i * 330);
 }
 
 function drop(g, b) {
@@ -211,7 +231,7 @@ function drop(g, b) {
   }, calm ? 500 : 1300);
   later(() => { room.close(); if (after.length === gifts.length) openBasket(); }, calm ? 2200 : 3100);
 }
-function leave() { clearTimers(); Sound.hush(); sparks.length = 0; giftEl.classList.remove("leaving"); refresh(); }
+function leave() { clearTimers(); rain.replaceChildren(); Sound.hush(); sparks.length = 0; giftEl.classList.remove("leaving"); refresh(); }
 room.addEventListener("close", leave);
 document.querySelectorAll("dialog .close").forEach(b => b.onclick = () => b.closest("dialog").close());
 
@@ -220,11 +240,11 @@ const basket = $("#basket");
 function openBasket() {
   const got = inBasket(), full = got.length === gifts.length;
   $("#basket-title").textContent = full ? "Your basket is full" : "Your Christmas basket";
-  $("#basket-note").textContent = !got.length ? `The first present goes in on ${nice(gifts[0], short)}.` : full ? "All of it is yours. I'll bring the basket when we see each other." : `${count(got.length)} in, ${gifts.length - got.length} to go. You get the whole basket when we see each other.`;
-  $("#basket-art").innerHTML = Art.basket(got.map(g => g.theme));
-  const sum = k => got.reduce((s, g) => s + ((stats[g.date] || {})[k] || 0), 0), dl = $("#totals");
+  $("#basket-note").textContent = !got.length ? `The first present goes in on ${nice(gifts[0], short)}.` : full ? `All of it is yours. Come and get it from ${FROM}.` : `${count(got.length)} in, ${gifts.length - got.length} to go. You get the basket on or after ${nice(last, short)}.`;
+  $("#basket-art").innerHTML = Art.basket(got.map(g => g.theme)) + (full ? `<img class="sitter" src="chungus.webp" alt="${FROM}">` : "");
+  const dl = $("#totals"), kinds = new Set(got.map(g => g.squirrel)).size;
   dl.hidden = !full;
-  if (full) dl.innerHTML = [[got.length, "presents"], [sum("taps"), "taps"], [sum("secs"), "seconds of opening"], [1, "goat"]].map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join("");
+  if (full) dl.innerHTML = [[got.length, "presents"], [kinds, "kinds of squirrel"], [1, "goat"], [1, FROM]].map(([n, l]) => `<div><dt>${l}</dt><dd>${n}</dd></div>`).join("");
   const ul = $("#basket-list"); ul.replaceChildren();
   got.forEach(g => {
     const li = document.createElement("li"), b = document.createElement("button");
@@ -410,7 +430,7 @@ const themes = {
         if (i !== n) return; b.classList.remove("next"); b.classList.add("on"); Sound.note(n); n++;
         line.setAttribute("points", p.slice(0, n).join(" "));
         if (bs[n]) return bs[n].classList.add("next");
-        say("Two years"); [[.2, .3], [.8, .3], [.5, .2]].forEach(([x, y], k) => later(() => { burst(x, y, 60, true); Sound.firework(k * 2 + 3); }, 300 + k * 350)); finish(1900);
+        say("January 2!"); [[.2, .3], [.8, .3], [.5, .2]].forEach(([x, y], k) => later(() => { burst(x, y, 60, true); Sound.firework(k * 2 + 3); }, 300 + k * 350)); finish(1900);
       });
     },
   },
@@ -419,5 +439,5 @@ const themes = {
 build();
 addEventListener("resize", () => { build(); if (room.open) sizeSparks(); });
 // Doors unlock at midnight even if the page was left open.
-setInterval(() => { if (!busy && !room.open) refresh(); }, 30000);
+setInterval(() => { if (!busy && !room.open && !gate.open) refresh(); }, 30000);
 document.addEventListener("visibilitychange", () => document.hidden || room.open || refresh());

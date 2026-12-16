@@ -4,15 +4,15 @@
 const story = $("#story"), world = $("#world"), goat = $("#goat"), hills = $("#hills"), evening = $("#evening");
 const houseBox = (i, door, cls = "") => { const h = Art.house(i); return `<div class="house ${cls}">${h.svg}<span class="doorway"><span class="door" style="--d:${h.look.door}">${door}</span></span></div>`; };
 const captions = [
-  [`Hello, ${NAME}`, `A little something for ${FULL_NAME}.`],
+  ["Hi, Goat", `Welcome to your Christmas calendar, made by ${FROM}. Trot on through to see how Christmas is goating to unfold.`],
   ["You have a street now", `${count(gifts.length)} houses, all yours. They're just past these trees.`],
-  ["One door opens each day", `From ${nice(gifts[0], short)} to ${nice(last, short)}. Knock on one early and you might hear a hint. Try this one.`],
+  ["One door opens each day", `From ${nice(gifts[0], short)} to ${nice(last, short)}. ${FROM} will send you a secret passcode for each one. Knock early and you might get a hint. Try it.`],
   ["There's a present behind every door", "You'll have to do a little work to get to it."],
   ["They all go in your basket", "It fills up day by day, so you can see everything you've got so far."],
-  ["Then we open it together", `The last door is ${nice(last, short)}, our two years. When we see each other, the whole basket is yours.`],
+  ["Get your basket from me", `Pick it up on or after ${nice(last, short)}. Super special day! Love, ${FROM}`],
 ];
 const N = captions.length;
-$("#captions").innerHTML = captions.map((_, i) => `<div class="caption">${i ? "<h2></h2>" : "<h1></h1>"}<p></p>${i === 0 ? `<button type="button" class="pill" id="start">Start walking</button>` : i === N - 1 ? `<button type="button" class="pill" id="arrive">See your street</button>` : ""}</div>`).join("");
+$("#captions").innerHTML = captions.map((_, i) => `<div class="caption">${i ? "<h2></h2>" : "<h1></h1>"}<p></p>${i === 0 ? `<button type="button" class="pill" id="start">Start trotting</button>` : i === N - 1 ? `<button type="button" class="pill" id="arrive">See your street</button>` : ""}</div>`).join("");
 const caps = [...document.querySelectorAll(".caption")];
 caps.forEach((c, i) => { c.firstElementChild.textContent = captions[i][0]; $("p", c).textContent = captions[i][1]; });
 document.title = captions[0][0];
@@ -27,7 +27,7 @@ world.innerHTML =
   tree(222, 1) + `<button type="button" class="prop knocker" style="--k:2" aria-label="Knock on the door"><span class="bubble">Knock knock!</span>${houseBox(0, "?")}</button>` +
   tree(292, 1.2) + tree(318, .9, 8) + prop(3, "gold", `<div class="pops">${["#ffd873", "#ff8fab", "#8fe3ff", "#fff", "#ffd873"].map(star).join("")}</div>${gold}`) +
   tree(396, 1) + prop(4, "carry", `<div class="falling">${["present", "lights", "fireworks"].map(t => Art.svg(t)).join("")}</div><div class="empty">${Art.basket([])}</div><div class="filled">${Art.basket(["present", "lights", "fireworks"])}</div>`) +
-  tree(488, 1.1) + tree(590, 1.2) + prop(5, "friend", `<div class="hearts">${"<i></i>".repeat(3)}</div>${Art.goat({ body: "#c98a5a", dark: "#a5683c", scarf: "#2b9a7c", scarf2: "#1a6b5b" })}`);
+  tree(488, 1.1) + tree(590, 1.2) + prop(5, "friend", `<div class="hearts">${"<i></i>".repeat(3)}</div><button type="button" class="chungus" aria-label="Say hi to ${FROM}"><span class="bubble" hidden></span><img src="chungus.webp" alt=""></button><svg class="mound" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C20 8 50 14 74 10s60-12 88 4 30 18 38 26z" fill="#fbfdff"/></svg>`);
 goat.innerHTML = Art.goat();
 $(".load", goat).innerHTML = `<svg x="44" y="6" width="96" height="84" viewBox="0 -14 300 264">${Art.basket(["present", "lights", "fireworks"]).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
 
@@ -35,6 +35,11 @@ const hints = gifts.map(g => g.hint).filter(Boolean); let h = 0;
 $(".knocker").onclick = e => {
   Sound.ready(); Sound.knock(); again($(".house", e.currentTarget), "knock");
   const b = $(".bubble", e.currentTarget); b.textContent = ["Not yet! Come back on the day.", hints[0] ? `Psst. ${hints[0]}` : "Psst. It's a good one.", "That's all you get, goat."][h++ % 3]; again(b, "pop");
+};
+let c = 0;
+$(".chungus").onclick = e => {
+  Sound.squeak(); again($("img", e.currentTarget), "hop");
+  const b = $(".bubble", e.currentTarget); b.hidden = false; b.textContent = [`Hi, I'm ${FROM}.`, "I made you all of this.", "Hurry up, goat."][c++ % 3]; again(b, "pop");
 };
 goat.onclick = () => { Sound.baa(); again($("svg", goat), "hop"); };
 
@@ -55,7 +60,7 @@ function draw() {
   evening.style.opacity = clamp(seg / (N - 1.6));
   const stride = Math.sin(seg * 34), lift = Math.abs(Math.cos(seg * 34));
   goat.style.setProperty("--leg", `${calm ? 0 : stride * 24}deg`); goat.style.setProperty("--bob", `${calm ? 0 : -lift * 5}px`);
-  const s = Math.floor(seg * 34 / Math.PI); if (s !== steps) { steps = s; if (navigator.userActivation?.hasBeenActive && scrollY < street.offsetTop - 50) Sound.step(); }
+  const s = Math.floor(seg * 34 / Math.PI); if (s !== steps) { steps = s; if (navigator.userActivation?.hasBeenActive && scrollY < street.offsetTop - 50) Sound.trot(); }
   caps.forEach((c, i) => {
     const a = i === N - 1 && seg > i ? 1 : clamp(1 - (Math.abs(seg - i) - .25) / .17);
     c.style.opacity = a; c.style.visibility = a > .02 ? "visible" : "hidden"; c.style.transform = `translateY(${(i - seg) * 40}px)`;

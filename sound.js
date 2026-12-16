@@ -38,65 +38,84 @@ const hz = m => 440 * 2 ** ((m - 69) / 12);
 const bell = (m, at, len = 1.1, vol = .13) => { tone(hz(m), at, len, "sine", vol); tone(hz(m) * 2, at, len * .6, "sine", vol * .4); tone(hz(m) * 3.01, at, len * .3, "sine", vol * .2); };
 
 /* ---------- the tracks ----------
-   Every row is 16 steps to the bar. x is a hit. Bass letters are steps above the
-   chord's root: 0 root, 3 4 5 7 as named, t flat seventh, c octave. */
-const C = { maj: [0, 4, 7], min: [0, 3, 7], maj7: [0, 4, 7, 11], min7: [0, 3, 7, 10], dom: [0, 4, 7, 10], sus: [0, 5, 7] };
-const STEP = { 0: 0, 2: 2, 3: 3, 4: 4, 5: 5, 7: 7, 9: 9, t: 10, c: 12 };
-const ballad = [[72,6],[72,2],[72,4],[76,4],[74,6],[72,2],[74,4],[76,4],[72,6],[72,2],[76,4],[79,4],[81,12],[81,4],[79,6],[76,2],[76,4],[72,4],[74,6],[72,2],[74,4],[76,4],[72,6],[69,2],[69,4],[67,4],[72,12],[67,4]];
-const jingle = [[76,4],[76,4],[76,8],[76,4],[76,4],[76,8],[76,4],[79,4],[72,6],[74,2],[76,16],[77,4],[77,4],[77,6],[77,2],[77,4],[76,4],[76,4],[76,2],[76,2],[76,4],[74,4],[74,4],[76,4],[74,8],[79,8]];
+   Original pop songs, one per present. Four bars, 16 steps to the bar.
+   chords are scale degrees, one per bar. hook is the tune: 1-7 are notes of the
+   scale, 8 9 the next octave up, e f g the 5 6 7 below. A dot is a rest. */
+const MAJ = [0, 2, 4, 5, 7, 9, 11], MIN = [0, 2, 3, 5, 7, 8, 10];
+const four = "x...x...x...x...", back = "....x.......x...", off = "..x...x...x...x.";
 const tracks = {
-  chocolate: { name: "Slow Melt", bpm: 76, swing: .3, chords: [[53,"maj7"],[52,"min7"],[50,"min7"],[48,"maj7"]], kick: "x.....x...x.....", snare: "....x.......x...", hat: "x.x.x.x.x.x.x.xx", bass: "0.....0...7...c.", keys: "x.......x..x....", lead: "0.0.2...1.0.....", leadOct: 24, sound: "soft" },
-  bricks: { name: "Brick by Brick", bpm: 132, chords: [[48,"maj"],[48,"maj"],[48,"maj"],[48,"maj"],[53,"maj"],[48,"maj"],[50,"dom"],[55,"maj"]], kick: "x...x...x...x...", snare: "....x.......x...", hat: "x.x.x.x.x.x.x.x.", sleigh: true, bass: "0.c.0.c.0.c.0.c.", keys: "..x...x...x...x.", tune: jingle, sound: "chip" },
-  chicken: { name: "Extra Crispy", bpm: 104, swing: .22, chords: [[55,"dom"],[55,"dom"],[48,"dom"],[50,"dom"]], kick: "x...x...x...x...", clap: "....x..x....x...", hat: "..x...x...x...xx", bass: "0...7...0..57...", keys: "..x...x...x...x.", lead: "0.1.2.3.2.1.0.12", leadOct: 12, sound: "twang" },
-  spicy: { name: "Cry About It", bpm: 146, chords: [[45,"min"],[45,"min"],[48,"min"],[44,"maj"]], kick: "x...x...x...x...", clap: "....x.......x..x", hat: "..x...x...x...x.", bass: "00.00.00c0.00.t0", lead: "2.2.1.2...0.0.1.", leadOct: 24, sound: "acid" },
-  frost: { name: "Frozen Solid", bpm: 84, chords: [[57,"min7"],[53,"maj7"],[48,"maj7"],[55,"sus"]], kick: "x.....x....x....", snare: "........x.......", hat: "x.xxx.x.x.x.xxxx", bass: "0.........0...7.", lead: "0.1.2.3.4.3.2.1.", leadOct: 24, sound: "ice" },
-  glow: { name: "Night Light", bpm: 96, swing: .2, chords: [[52,"min"],[48,"maj"],[49,"min"],[47,"dom"]], kick: "x..x....x.......", snare: "....x.......x..x", hat: "..x...x...x...x.", bass: "0..0...7..t.0...", lead: "0...2.1...2.0.3.", leadOct: 24, sound: "spook" },
-  lights: { name: "All Lit Up", bpm: 120, chords: [[57,"min7"],[50,"min7"],[55,"dom"],[48,"maj7"]], kick: "x...x...x...x...", clap: "....x.......x...", hat: "x.xxx.xxx.xxx.xx", bass: "0.c.0.c.0.c.0.cc", keys: "x..x..x...x..x..", lead: "2...3.2.1...0...", leadOct: 24, sound: "disco" },
-  fireworks: { name: "Last Night of the Year", bpm: 128, chords: [[53,"maj"],[55,"maj"],[57,"min"],[48,"maj"]], kick: "x...x...x...x...", clap: "....x.......x...", hat: "..x...x...x...x.", bass: "..0...0...0...0.", keys: "x..x..x...x.x...", lead: "0.2.4.2.4.2.5.4.", leadOct: 12, sound: "big" },
-  takeout: { name: "Order's Up", bpm: 108, swing: .18, chords: [[52,"min7"],[52,"min7"],[57,"dom"],[57,"dom"]], kick: "x..x..x...x.....", snare: "....x.......x...", hat: "xxxxxxxxxxxxxxxx", bass: "0..0..c.t.7..0t.", keys: "..x..x....x..x..", lead: "....3.2.....1.0.", leadOct: 12, sound: "funk" },
-  cracker: { name: "Paper Crown", bpm: 138, chords: [[48,"maj"],[55,"dom"],[55,"dom"],[48,"maj"]], kick: "x.......x.......", snare: "....x.......x...", hat: "....x.......x...", bass: "0.......7.......", keys: "....x.......x...", lead: "0.1.2.2.3.2.1...", leadOct: 24, sound: "chip" },
-  present: { name: "Unwrapped", bpm: 112, chords: [[48,"maj"],[55,"maj"],[57,"min"],[53,"maj"]], kick: "x...x...x...x...", clap: "....x.......x...", hat: "..x...x...x...x.", bass: "0..0..0...0..0..", keys: "x..x..x...x.....", lead: "2.1.0...1.2.3...", leadOct: 24, sound: "disco" },
-  stars: { name: "Two Years", bpm: 100, chords: [[48,"maj"],[55,"maj"],[48,"maj"],[53,"maj"],[48,"maj"],[55,"maj"],[53,"maj"],[48,"maj"]], kick: "x.....x.x.......", clap: "....x.......x...", hat: "x.x.x.x.x.x.x.x.", bass: "0.....0.0...7...", keys: "x..x..x...x..x..", tune: ballad, sound: "big" },
+  chocolate: { name: "Slow Melt", bpm: 94, key: 53, scale: MAJ, chords: [4, 3, 6, 1], kick: "x.....x...x.....", clap: back, hat: "x.x.x.xxx.x.x.x.", bass: "x.....x...x...x.", stab: "x.....x.........", hook: "5..3..2.1...2.3.5..3..2.1.....e.f..1..2.3...2.1.2..1..f.1.......", voice: "silk" },
+  bricks: { name: "Brick by Brick", bpm: 118, key: 55, scale: MAJ, chords: [1, 6, 4, 5], kick: four, clap: back, hat: off, bells: true, bass: "x..x..x.x..x..x.", stab: off, hook: "5.5.3.5...8...6.6.5.3...1.2.3...4.4.3.4...6...5.5...4.3.2...5...", voice: "bright" },
+  chicken: { name: "Extra Crispy", bpm: 112, key: 50, scale: MAJ, chords: [1, 5, 6, 4], kick: "x...x..xx...x...", clap: back, hat: "x.xxx.xxx.xxx.xx", bass: "x..x..x...x.x...", stab: "..x..x....x..x..", hook: "1.1.2.3..5.3.2..2.2.3.2..1.f....1.1.2.3..5.6.5..4..3..1.2.......", voice: "pluck" },
+  spicy: { name: "Cry About It", bpm: 138, key: 52, scale: MIN, chords: [1, 6, 3, 7], kick: four, clap: "....x.......x..x", hat: "x.xxx.xxx.xxx.xx", bass: "..xx..xx..xx..xx", stab: "x..x..x.........", hook: "5.5.5.4.3...1...5.5.5.4.3.4.5...7.7.7.5.4...3...4.3.2.3.2...g...", voice: "bite" },
+  frost: { name: "Frozen Solid", bpm: 106, key: 57, scale: MIN, chords: [6, 7, 1, 3], kick: "x.....x.x.......", clap: back, hat: "x.x.x.x.x.xxx.x.", bass: "x.....x.x.....x.", stab: "x...............", hook: "3...5..4..3..1..2...4..3..2..g..1...3..2..1..e..3..4..5.....5.7.", voice: "glass" },
+  glow: { name: "Night Light", bpm: 102, key: 54, scale: MIN, chords: [1, 6, 4, 7], kick: "x...x...x...x.x.", clap: back, hat: off, bass: "x.x.x.x.x.x.x.x.", stab: "x.......x.......", hook: "1..3..5...4.3...1..3..6...5.3...4..3..1...f.1...2..3..2...g.....", voice: "glass" },
+  lights: { name: "All Lit Up", bpm: 120, key: 57, scale: MIN, chords: [6, 7, 5, 1], kick: four, clap: back, hat: "x.xxx.xxx.xxx.xx", bass: "x.x..xx.x.x..xx.", stab: "x..x..x...x..x..", hook: "5..5..3.4..3..1.5..5..7.5..4..3.2..2..3.5..4..2.3.....1.........", voice: "bright" },
+  fireworks: { name: "Last Night of the Year", bpm: 126, key: 53, scale: MAJ, chords: [6, 4, 1, 5], kick: four, clap: back, hat: off, bass: "..x...x...x...x.", stab: "x..x..x..x..x.x.", hook: "3..3..5.6..5..3.6..6..5.3..2..1.3..3..5.8..6..5.9..8..6.5.......", voice: "lead" },
+  takeout: { name: "Order's Up", bpm: 110, key: 52, scale: MIN, chords: [1, 4, 6, 5], kick: "x..x..x.x...x...", clap: back, hat: "xxx.xxxxxxx.xxxx", bass: "x..x..xx..x.x.x.", stab: "..x..x....x..x..", hook: "5.3.4.5...3.1...4.3.1.4...3.1...6.5.3.5...3.1...2.2.3.2.....g...", voice: "pluck" },
+  cracker: { name: "Paper Crown", bpm: 124, key: 55, scale: MAJ, chords: [1, 4, 6, 5], kick: four, clap: back, hat: off, bass: "x..x..x.x..x..x.", stab: off, hook: "8...5.3.5.......6...4.1.4.......6...5.3.1...2.3.2...5...........", voice: "bright" },
+  present: { name: "Unwrapped", bpm: 116, key: 50, scale: MAJ, chords: [4, 5, 6, 1], kick: four, clap: back, hat: off, bass: "x..x..x...x.x...", stab: "x..x..x.........", hook: "6.5.3.5.....3.5.6.5.3.2.....1.2.3...5...3.2.1...2.1.............", voice: "lead" },
+  stars: { name: "Super Special Day", bpm: 122, key: 50, scale: MAJ, chords: [1, 5, 6, 4], kick: four, clap: back, hat: "x.xxx.xxx.xxx.xx", bells: true, bass: "x.xxx.xxx.xxx.xx", stab: "x..x..x..x..x.x.", hook: "5..5..6.5..3....5..5..6.7..5....8..8..7.6..5..3.4..4..5.6...8...", voice: "lead" },
 };
+/* Synths. duck dips everything but the drums on each kick, the pumping sound of modern pop. */
+let duck, echo;
+function desk() {
+  if (duck) return;
+  duck = ctx.createGain(); duck.connect(out);
+  echo = ctx.createDelay(1); const back = ctx.createGain(), wet = ctx.createGain(); back.gain.value = .34; wet.gain.value = .26;
+  echo.connect(back).connect(echo); echo.connect(wet).connect(duck);
+}
+function synth(f, at, len, { type = "sawtooth", vol = .05, cut = 2400, to = cut, spread = 0, attack = .006, wet = 0, res = .7 }) {
+  const t = ctx.currentTime + Math.max(0, at), g = ctx.createGain(), q = ctx.createBiquadFilter();
+  q.type = "lowpass"; q.Q.value = res; q.frequency.setValueAtTime(cut, t); q.frequency.exponentialRampToValueAtTime(to, t + len);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + attack); g.gain.setValueAtTime(vol, t + Math.max(attack, len * .6)); g.gain.exponentialRampToValueAtTime(.0001, t + len + .12);
+  for (const d of spread ? [-spread, spread] : [0]) { const o = ctx.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = d; o.connect(q); keep(o); o.start(t); o.stop(t + len + .15); }
+  q.connect(g).connect(duck); if (wet) { const w = ctx.createGain(); w.gain.value = wet; g.connect(w).connect(echo); }
+}
 const voices = {
-  soft: { key: (f, t, l) => { tone(f, t, l * 1.6, "sine", .05); tone(f * 2, t, l * .7, "triangle", .012); }, lead: (f, t) => tone(f, t, .7, "sine", .055), bass: ["sine", .3] },
-  chip: { key: (f, t) => tone(f, t, .1, "square", .018), lead: (f, t, l) => { tone(f, t, l, "square", .05); tone(f * 2, t, l * .8, "sine", .05); }, bass: ["triangle", .24] },
-  twang: { key: (f, t) => tone(f, t, .12, "sawtooth", .026), lead: (f, t) => { tone(f, t, .22, "sawtooth", .045); tone(f * 2, t, .1, "square", .02); }, bass: ["triangle", .28] },
-  acid: { key: () => {}, lead: (f, t) => { tone(f, t, .16, "sawtooth", .05); tone(f * 1.01, t, .16, "square", .03); }, bass: ["sawtooth", .13] },
-  ice: { key: () => {}, lead: (f, t) => { tone(f, t, 1.2, "sine", .065); tone(f * 3, t, .4, "sine", .014); tone(f, t + .27, .8, "sine", .02); }, bass: ["sine", .34] },
-  spook: { key: () => {}, lead: (f, t) => { tone(f, t, .5, "triangle", .09, f * 1.015); tone(f / 2, t, .3, "sine", .04); }, bass: ["sine", .34] },
-  disco: { key: (f, t) => tone(f, t, .16, "sawtooth", .024), lead: (f, t) => { tone(f, t, .4, "triangle", .07); tone(f * 2, t, .25, "sine", .03); }, bass: ["sawtooth", .075] },
-  big: { key: (f, t, l) => { tone(f, t, l, "sawtooth", .022); tone(f * 1.008, t, l, "sawtooth", .022); }, lead: (f, t, l) => { tone(f, t, l * 1.1, "sawtooth", .038); tone(f * 2, t, l * 1.3, "sine", .06); }, bass: ["sawtooth", .085] },
-  funk: { key: (f, t) => tone(f, t, .08, "square", .028), lead: (f, t) => tone(f, t, .2, "sawtooth", .045), bass: ["sawtooth", .1] },
+  silk: (f, t, l) => { synth(f, t, l, { type: "triangle", vol: .13, cut: 2600, wet: .5, attack: .02 }); synth(f * 2, t, l * .6, { type: "sine", vol: .03, wet: .4 }); },
+  bright: (f, t, l) => { synth(f, t, l, { vol: .05, cut: 5200, to: 1800, spread: 9, wet: .35 }); synth(f * 2, t, l * .5, { type: "sine", vol: .06, wet: .4 }); },
+  pluck: (f, t) => { synth(f, t, .16, { vol: .09, cut: 4600, to: 500, spread: 6, wet: .4, res: 3 }); synth(f * 2, t, .1, { type: "square", vol: .018, wet: .2 }); },
+  bite: (f, t, l) => synth(f, t, l * .8, { type: "square", vol: .065, cut: 5200, to: 900, spread: 14, wet: .3, res: 5 }),
+  glass: (f, t, l) => { synth(f, t, l + .25, { type: "triangle", vol: .12, cut: 5000, wet: .7 }); synth(f * 2, t, .3, { type: "sine", vol: .045, wet: .7 }); },
+  lead: (f, t, l) => { synth(f, t, l, { vol: .055, cut: 6000, to: 2600, spread: 12, wet: .4 }); synth(f / 2, t, l, { vol: .03, cut: 2200, spread: 8 }); },
 };
 const hit = {
-  kick: t => { tone(150, t, .22, "sine", .5, 42); noise(t, .02, 2500, .12); },
-  snare: t => { noise(t, .17, 1900, .24); tone(210, t, .09, "triangle", .16, 130); },
-  clap: t => { noise(t, .03, 1500, .22); noise(t + .025, .15, 1500, .26); },
-  hat: t => noise(t, .04, 8500, .06, "highpass"),
-  sleigh: t => noise(t, .09, 7000, .09, "highpass"),
+  kick: t => { tone(170, t, .24, "sine", .55, 44); noise(t, .012, 3500, .14); const n = ctx.currentTime + t; duck.gain.setValueAtTime(.35, n); duck.gain.linearRampToValueAtTime(1, n + .2); },
+  clap: t => { [0, .012, .026].forEach(d => noise(t + d, .025, 1700, .2)); noise(t + .03, .2, 1900, .2); tone(190, t, .08, "triangle", .12, 120); },
+  hat: (t, open) => noise(t, open ? .11 : .035, 9000, open ? .07 : .055, "highpass"),
+  bells: t => noise(t, .08, 7200, .07, "highpass"),
 };
 let loop = null;
 const stopTrack = () => { clearInterval(loop); loop = null; };
 function playTrack(id, delay = 0) {
-  stopTrack(); if (!ctx && !ready()) return;
-  const k = tracks[id] || tracks.present, v = voices[k.sound], len = 60 / k.bpm / 4, bars = k.chords.length;
-  let step = 0; const start = ctx.currentTime + delay;
-  const melody = {}; if (k.tune) { let p = 0; for (const [m, l] of k.tune) { melody[p] = [m, l]; p += l; } }
+  stopTrack(); if (!ctx && !ready()) return; desk();
+  const k = tracks[id] || tracks.present, len = 60 / k.bpm / 4, start = ctx.currentTime + delay;
+  echo.delayTime.value = len * 3; duck.gain.cancelScheduledValues(0); duck.gain.value = 1;
+  const note = d => k.key + 12 * Math.floor((d - 1) / 7) + k.scale[(((d - 1) % 7) + 7) % 7];
+  const low = { e: -2, f: -1, g: 0 };
+  let step = 0;
   const schedule = () => {
     const now = ctx.currentTime;
     // After a background tab wakes up, skip ahead rather than playing every missed beat at once.
     while (start + step * len < now - .05) step++;
     while (start + step * len < now + .4) {
-      const i = step % 16, bar = Math.floor(step / 16) % bars, [root, type] = k.chords[bar], chord = C[type];
-      const t = start + (step + (i % 2 ? k.swing || 0 : 0)) * len - now;
+      const i = step % 16, bar = Math.floor(step / 16), deg = k.chords[bar % 4], t = start + step * len - now;
+      // Every fourth time round, the drums drop out for two bars and then come back in.
+      const lull = bar % 16 === 12 || bar % 16 === 13;
       if (on) {
-        for (const d of ["kick", "snare", "clap", "hat"]) if (k[d] && k[d][i] === "x") hit[d](t);
-        if (k.sleigh && i % 4 === 2) hit.sleigh(t);
-        const low = k.bass[i]; if (low !== ".") tone(hz(root - 12 + STEP[low]), t, len * 1.9, v.bass[0], v.bass[1]);
-        if (k.keys && k.keys[i] === "x") chord.forEach(n => v.key(hz(root + 12 + n), t, len * 3));
-        if (k.tune) { const n = melody[step % (bars * 16)]; if (n) v.lead(hz(n[0]), t, n[1] * len * .95); }
-        else if (k.lead[i] !== ".") { const n = +k.lead[i]; v.lead(hz(root + k.leadOct + chord[n % chord.length] + 12 * Math.floor(n / chord.length)), t, len * 2); }
+        if (!lull && k.kick[i] === "x") hit.kick(t);
+        if (k.clap[i] === "x" && !(lull && i < 8)) hit.clap(t);
+        if (k.hat[i] === "x") hit.hat(t, i % 4 === 2);
+        if (k.bells && i % 4 === 0) hit.bells(t);
+        if (i === 0 && bar % 8 === 0) noise(t, 1.2, 6500, .12, "highpass");
+        if (bar % 8 === 7 && i === 8) noise(t, len * 8, 900, .09, "bandpass", 7000);
+        const root = note(deg), chord = [deg, deg + 2, deg + 4, deg + 6].map(note);
+        if (!lull && k.bass[i] === "x") { let b = root; while (b > 45) b -= 12; synth(hz(b), t, len * 1.4, { vol: .16, cut: 750, to: 260, res: 2 }); tone(hz(b), t, len * 1.7, "sine", .2); }
+        if (i === 0) chord.forEach(n => synth(hz(n), t, len * 15, { vol: .013, cut: lull ? 900 : 1500, to: lull ? 4200 : 1500, spread: 10, attack: .08 }));
+        if (k.stab[i] === "x") chord.slice(0, 3).forEach(n => synth(hz(n + 12), t, len * 1.3, { vol: .024, cut: 3800, to: 1000, spread: 11, wet: .12 }));
+        const c = k.hook[(bar % 4) * 16 + i];
+        if (c !== ".") { let l = 1; while (l < 6 && k.hook[((bar % 4) * 16 + i + l) % 64] === ".") l++; const f = hz(note(c in low ? low[c] : +c) + 12); voices[k.voice](f, t, len * l * .9); if (bar % 8 > 3) synth(hz(note((c in low ? low[c] : +c) + 2) + 12), t, len * l * .8, { type: "triangle", vol: .035, wet: .3 }); }
       }
       step++;
     }
@@ -112,8 +131,16 @@ const S = {
   knock: () => [0, .15].forEach(t => { tone(150, t, .11, "triangle", .45, 80); noise(t, .05, 900, .2); }),
   creak: () => { tone(210, 0, .5, "sawtooth", .025, 330); noise(.35, .4, 500, .12, "lowpass"); },
   whoosh: () => noise(0, .7, 300, .28, "bandpass", 3000),
-  step: () => noise(0, .07, 3200, .05, "highpass"),
+  // Hooves: a clip and a clop, like two halves of a coconut. Held back on fast scrolls so it stays a trot.
+  trot() {
+    const now = performance.now(); if (now - S.last < 190) return; S.last = now;
+    [[0, 1080, .3], [.085, 820, .24]].forEach(([t, f, v]) => { tone(f, t, .055, "sine", v, f * .72); tone(f * 2.4, t, .022, "triangle", v * .3); noise(t, .018, f * 2, v * .7); });
+  },
+  last: 0,
   baa: () => { for (let i = 0; i < 9; i++) tone(430 - i * 8, i * .055, .07, "sawtooth", .07); },
+  unlock: () => { tone(900, 0, .05, "square", .1); tone(500, .07, .07, "square", .1); [76, 81, 88].forEach((m, i) => bell(m, .15 + i * .08, .8)); },
+  chitter: () => { const f = 1500 + Math.random() * 900; for (let i = 0; i < 4; i++) tone(f, i * .055, .04, "triangle", .07, f * 1.5); },
+  squeak: () => { tone(620, 0, .13, "triangle", .2, 1250); tone(1150, .15, .2, "triangle", .2, 520); },
   snap: () => { noise(0, .06, 2600, .5); tone(240, 0, .07, "triangle", .3, 90); },
   click: i => { tone(700 + i * 90, 0, .05, "square", .08); noise(.01, .04, 4200, .25); tone(160, .02, .08, "triangle", .3); },
   sizzle: l => { noise(0, .5 + l * .25, 5200, .06 + l * .045, "highpass"); tone(90 + l * 40, 0, .5, "sawtooth", .07, 150 + l * 90); },
