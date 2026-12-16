@@ -182,8 +182,10 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 #jukebox{position:fixed;left:1rem;bottom:1rem;z-index:4;width:320px;height:200px;border-radius:18px;overflow:hidden;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
 #jukebox iframe{display:block;width:100%;height:100%;border:0}
 .by-spotify #jukebox{height:152px;background:none}#sp{display:none}.by-spotify #sp{display:block}.by-spotify #yt{display:none}
-.has-video #jukebox{opacity:1;pointer-events:auto}
-@media(max-width:1100px){.has-video #jukebox{left:50%;translate:-50% 0;bottom:.75rem;width:min(356px,calc(100vw - 1.5rem))}
+.has-video #jukebox,.ad #jukebox{opacity:1;pointer-events:auto}
+#ad-note{display:none;position:fixed;left:1rem;bottom:calc(200px + 1.5rem);width:320px;text-align:center;z-index:4;font-weight:700}.ad #ad-note{display:block}.ad.hushed #ad-note{color:var(--on)}
+@media(max-width:1100px){#jukebox{left:50%;translate:-50% 0;bottom:.75rem;width:min(356px,calc(100vw - 1.5rem))}#ad-note{left:0;right:0;width:auto;bottom:calc(200px + 1rem)}
+  .by-youtube #play{padding-bottom:245px}
   .has-video #gift{padding:3.75rem 1.25rem 225px}.has-video .prize{width:min(44vw,21vh)}.has-video #gift h2{font-size:clamp(2.4rem,10vw,4rem);margin-top:.8rem}.has-video #gift .note{margin-top:.7rem}.has-video #gift .pill,.has-video #gift .playing+.pill{margin-top:.8rem}
   .has-video #gift .panel{padding:.9rem 1.1rem 1.1rem;border-radius:28px}.has-video #gift .panel h2{font-size:clamp(1.6rem,6.5vw,2.6rem);margin-top:.4rem}.has-video .star-squirrel{width:15vh}.has-video #gift .pair img{height:14vh}
   .has-video #dock{bottom:220px}.has-video #dock-basket{width:min(66vw,32vh)}}

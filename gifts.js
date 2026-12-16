@@ -9,9 +9,9 @@
      song    a YouTube or Spotify song link. It plays when the present is revealed. "" uses the
              calendar's own music instead
      songName  what it says under the present
-     songStart  how many seconds in to start, so it opens on the best line. On Spotify
-             this needs her to be logged in. Otherwise Spotify picks its own
-             30-second clip
+     songStart  how many seconds in to start, so it opens on the best line.
+             YouTube: always works, but an ad may play while she does the game.
+             Spotify: no ads, but only starts there if she's logged in
      theme   what the page turns into, including its own reveal. Pick from:
              "kisses"     unwrap foil chocolates
              "cookies"    blow out birthday candles
@@ -60,7 +60,7 @@ const GIFTS = [
   {
     date: "2026-12-24",
     passcode: "drpepper",
-    song: "https://open.spotify.com/track/44Ljlpy44mHvLJxcYUvTK0",
+    song: "https://www.youtube.com/watch?v=1GgAxw6hQRk",
     songName: "Chocolate by The 1975",
     songStart: 51,
     theme: "kisses",
@@ -74,7 +74,7 @@ const GIFTS = [
   {
     date: "2026-12-25",
     passcode: "sparklingbaby67",
-    song: "https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn",
+    song: "https://www.youtube.com/watch?v=NrGGIoDL6U4",
     songName: "All I Want for Christmas Is You by Mariah Carey",
     songStart: 90,
     theme: "bricks",
@@ -89,7 +89,7 @@ const GIFTS = [
   {
     date: "2026-12-26",
     passcode: "fried chicken",
-    song: "https://open.spotify.com/track/3xClevycpBON8bkyxFbAna",
+    song: "https://www.youtube.com/watch?v=PHHue4WIxXw",
     songName: "Taste Back by Harry Styles",
     songStart: 65,
     theme: "chicken",
@@ -103,7 +103,7 @@ const GIFTS = [
   {
     date: "2026-12-27",
     passcode: "sonionjit",
-    song: "https://open.spotify.com/track/5B3GZOZYXNzWpUXQC42hxZ",
+    song: "https://www.youtube.com/watch?v=FTfZOoIkY6Y",
     songName: "Sugar Talking by Sabrina Carpenter",
     songStart: 73,
     theme: "cookies",
@@ -117,7 +117,7 @@ const GIFTS = [
   {
     date: "2026-12-28",
     passcode: "chungus",
-    song: "https://open.spotify.com/track/6FcDxtnGfsYHOcGkXN2OIG",
+    song: "https://www.youtube.com/watch?v=hLrGvkul3_k",
     songName: "Add Up My Love by Clairo",
     songStart: 51,
     theme: "blindbox",
@@ -131,7 +131,7 @@ const GIFTS = [
   {
     date: "2026-12-29",
     passcode: "ilovebuldakramen",
-    song: "https://open.spotify.com/track/0sZLzafgqCzvnzhh8B97r2",
+    song: "https://www.youtube.com/watch?v=BwEbIe24jaY",
     songName: "Weirdo by Suki Waterhouse",
     songStart: 89,
     theme: "noodles",
@@ -145,7 +145,7 @@ const GIFTS = [
   {
     date: "2026-12-30",
     passcode: "rachelisthegoat",
-    song: "https://open.spotify.com/track/1wsLt0uxVHxUMXfwfI6Gsn",
+    song: "https://www.youtube.com/watch?v=gd493XVuA6A",
     songName: "It Isn't Perfect But It Might Be by Olivia Dean",
     songStart: 65,
     theme: "spread",
@@ -159,7 +159,7 @@ const GIFTS = [
   {
     date: "2026-12-31",
     passcode: "wowlucyisamazing",
-    song: "https://open.spotify.com/track/4yCihiznWkDsbuIqf6mSiG",
+    song: "https://www.youtube.com/watch?v=USGVIHUKLvc",
     songName: "She's Electric by Oasis",
     songStart: 21,
     theme: "watch",
@@ -173,7 +173,7 @@ const GIFTS = [
   {
     date: "2027-01-01",
     passcode: "gotribe",
-    song: "https://open.spotify.com/track/57NAaXLQGp5ZgEvpVOYtFe",
+    song: "https://www.youtube.com/watch?v=1hIwB97p3r0",
     songName: "Teenage Wildlife by David Bowie",
     songStart: 180,
     theme: "takeout",
@@ -189,7 +189,7 @@ const GIFTS = [
   {
     date: "2027-01-02",
     passcode: "bigchungus",
-    song: "https://open.spotify.com/track/4feXcsElKIVsGwkbnTHAfV",
+    song: "https://www.youtube.com/watch?v=fwEN2gOJdbw",
     songName: "Somethin' Stupid by Frank and Nancy Sinatra",
     songStart: 38,
     theme: "stars",

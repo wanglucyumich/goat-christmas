@@ -138,20 +138,29 @@ const jumpTo = (c, d, start) => { if (start && d.duration > 45000 && d.position 
 const ranOut = d => d.isPaused && d.duration && (d.position === 0 || d.duration - d.position < 400);
 
 const jukebox = (() => {
-  let player, loaded = false, wanted = null, playing = false, backup = 0, fallback = null;
+  let player, loaded = false, wanted = null, start = 0, set = false, playing = false, backup = 0, fallback = null, watch = 0;
   const idOf = s => (String(s || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([\w-]{11})(?![\w-])/) || [])[1];
-  // YouTube reports "not started" while an ad runs, but its clock moves. Stay quiet then, so nothing plays over it.
-  const rolling = () => { try { return player.getPlayerState() === 3 || player.getCurrentTime() > (wanted ? wanted.startSeconds : 0) + .1; } catch { return false; } };
+  // YouTube reports "not started" while an ad runs, but its clock moves.
+  const rolling = () => { try { return player.getPlayerState() === 3 || player.getCurrentTime() > .1; } catch { return false; } };
+  const adOn = () => { try { return player.getPlayerState() === -1 && player.getCurrentTime() > .1; } catch { return false; } };
   const useBackup = () => { if (fallback && !playing && !rolling()) Sound.play(fallback, .05); };
   const onState = e => {
-    if (e.data === 1) { playing = true; clearTimeout(backup); if (fallback) Sound.stop(); else player.pauseVideo(); }
-    if (e.data === 0 && fallback) { player.seekTo(0); player.playVideo(); }
+    if (!wanted) return;
+    if (e.data === 1) {
+      // The song itself has started, so any ad is over. Line it up on its best part.
+      if (!set) { set = true; player.seekTo(start, true); }
+      if (fallback) { playing = true; clearTimeout(backup); Sound.stop(); } else player.pauseVideo();
+    }
+    if (e.data === 0 && fallback) { player.seekTo(start, true); player.playVideo(); }
   };
+  // During the game the player stays out of sight unless an ad is running. Ads are always shown, never hidden.
+  const warm = () => { clearInterval(watch); watch = setInterval(() => room.classList.toggle("ad", !fallback && adOn()), 200); };
+  const load = () => { if (wanted && player && player.ok) { player.loadVideoById(wanted); if (!Sound.isOn()) player.mute(); warm(); } };
   function fetchPlayer() {
     if (loaded) return; loaded = true;
     window.onYouTubeIframeAPIReady = () => {
       player = new YT.Player("yt", { width: 320, height: 200, host: "https://www.youtube-nocookie.com", playerVars: { playsinline: 1, rel: 0 },
-        events: { onReady: () => { player.ok = true; if (wanted) player.cueVideoById(wanted); if (fallback) player.playVideo(); if (!Sound.isOn()) player.mute(); }, onStateChange: onState, onError: () => { playing = false; wanted = null; room.classList.remove("has-video"); useBackup(); } } });
+        events: { onReady: () => { player.ok = true; load(); }, onStateChange: onState, onError: () => { playing = false; wanted = null; room.classList.remove("has-video", "ad"); useBackup(); } } });
     };
     document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api", onerror: () => { loaded = false; } }));
   }
@@ -171,18 +180,24 @@ const jukebox = (() => {
       });
     })).catch(() => { spAsked = false; });
   }
-  const kind = k => { room.classList.toggle("by-spotify", k === "sp"); };
+  const kind = k => { room.classList.toggle("by-spotify", k === "sp"); room.classList.toggle("by-youtube", k === "yt" && !!wanted); };
   return {
     // Get the song ready while she plays the game, so it can start right on the reveal.
-    cue(g) { const track = spotifyOf(g.song), id = track ? null : idOf(g.song); playing = false; fallback = null; spWanted = track ? `spotify:track:${track}` : null; spStart = g.songStart || 0; jumped = false; kind(track ? "sp" : "yt"); if (track) { wanted = null; if (sp) { spReady = false; sp.loadUri(spWanted); } else spFetch(); return; } wanted = id ? { videoId: id, startSeconds: g.songStart || 0 } : null; if (!id) return; fetchPlayer(); if (player && player.ok) player.cueVideoById(wanted); },
+    cue(g) {
+      const track = spotifyOf(g.song), id = track ? null : idOf(g.song);
+      playing = set = jumped = false; fallback = null; start = spStart = g.songStart || 0;
+      wanted = id || null; spWanted = track ? `spotify:track:${track}` : null; kind(track ? "sp" : "yt");
+      if (track) { if (sp) { spReady = false; sp.loadUri(spWanted); } else spFetch(); }
+      if (id) { fetchPlayer(); load(); }
+    },
     play(g, delay) {
       fallback = g.theme;
       if (!wanted && !spWanted) return void Sound.play(g.theme, delay);
-      room.classList.add("has-video");
-      if (spWanted) { if (spReady && Sound.isOn()) sp.play(); } else if (player && player.ok) player.playVideo();
+      room.classList.remove("ad"); room.classList.add("has-video");
+      if (spWanted) { if (spReady && Sound.isOn()) sp.play(); } else if (player && player.ok && !adOn()) player.playVideo();
       backup = setTimeout(useBackup, 4000);
     },
-    stop() { clearTimeout(backup); if (spWanted && sp) sp.pause(); fallback = null; wanted = null; spWanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
+    stop() { clearTimeout(backup); clearInterval(watch); if (spWanted && sp) sp.pause(); fallback = null; wanted = null; spWanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
     mute(m) { if (spWanted && sp && fallback) m ? sp.pause() : sp.play(); if (player && player.ok) m ? player.mute() : player.unMute(); },
   };
 })();
