@@ -126,7 +126,7 @@ const GIFTS = [
     note: "Which one is it? Nobody knows until you open the box. It might even be one of the ones that glows.",
     countdown: ["It's tiny", "It's quiet", "It's a mystery"],
     squirrel: "flying",
-    fact: "Shine a UV light on one and its fur glows bubblegum pink. Scientists found out by accident. They live in New Jersey too, you just never see them because they come out at night.",
+    fact: "Shine a UV light on one and its fur glows bubblegum pink. They live in New Jersey too, but they only come out at night.",
   },
   {
     date: "2026-12-29",
@@ -179,7 +179,7 @@ const GIFTS = [
     theme: "takeout",
     hint: "You won't have to cook.",
     gift: "A Grubhub gift card",
-    note: "Now you can get food cooked exactly how you like it, and try all the other spots around Wammy.",
+    note: "Food cooked exactly how you like it. Go try all the other spots around Wammy.",
     countdown: ["New year", "New spots", "Hungry goat"],
     link: "",
     linkText: "Use your gift card",

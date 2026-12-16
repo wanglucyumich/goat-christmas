@@ -163,7 +163,7 @@ const jukebox = (() => {
   function fetchPlayer() {
     if (loaded) return; loaded = true;
     window.onYouTubeIframeAPIReady = () => {
-      player = new YT.Player("yt", { width: 320, height: 200, host: "https://www.youtube-nocookie.com", playerVars: { playsinline: 1, rel: 0 },
+      player = new YT.Player("yt", { width: 320, height: 200, host: "https://www.youtube-nocookie.com", playerVars: { playsinline: 1, rel: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
         events: { onReady: () => { player.ok = true; load(); }, onStateChange: onState, onError: () => { playing = false; wanted = null; room.classList.remove("has-video", "ad"); useBackup(); } } });
     };
     document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api", onerror: () => { loaded = false; } }));

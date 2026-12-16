@@ -179,16 +179,19 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 .pair{display:flex;align-items:flex-end;justify-content:center;gap:.5rem}#gift .pair img{width:auto;height:min(22vh,11rem);margin:0;border-radius:0;max-height:none}
 #gift .species{margin-top:.8rem;font-size:1.3rem;font-weight:800;color:var(--cranberry);line-height:1.25;text-wrap:balance}#gift .species+.note{margin-top:.5rem}
 /* the song. YouTube needs its player to stay on screen and at least 200px tall */
-#jukebox{position:fixed;left:1rem;bottom:1rem;z-index:4;width:320px;height:200px;border-radius:18px;overflow:hidden;background:#000;opacity:0;pointer-events:none;transition:opacity .4s}
-#jukebox iframe{display:block;width:100%;height:100%;border:0}
-.by-spotify #jukebox{height:152px;background:none}#sp{display:none}.by-spotify #sp{display:block}.by-spotify #yt{display:none}
+#jukebox{position:fixed;left:2rem;bottom:2.5rem;z-index:4;width:290px;height:200px;border-radius:20px;background:#000;box-shadow:0 0 0 13px #8a4a30,0 0 0 18px #5b2d1c;opacity:0;pointer-events:none;transition:opacity .4s}
+#jukebox iframe{display:block;width:100%;height:100%;border:0;border-radius:20px}
+/* a little TV: two antennas and two feet, all outside the picture */
+#jukebox::before{content:"";position:absolute;left:50%;bottom:calc(100% + 17px);width:84px;height:34px;margin-left:-42px;background:linear-gradient(#ffd873,#ffd873) 0 0/10px 10px no-repeat,linear-gradient(#ffd873,#ffd873) 100% 0/10px 10px no-repeat,linear-gradient(to top left,#0000 46%,#dfe5f0 46% 54%,#0000 54%) 100% 0/42px 34px no-repeat,linear-gradient(to top right,#0000 46%,#dfe5f0 46% 54%,#0000 54%) 0 0/42px 34px no-repeat}
+#jukebox::after{content:"";position:absolute;left:14%;right:14%;top:calc(100% + 17px);height:13px;background:linear-gradient(90deg,#5b2d1c 26px,#0000 26px calc(100% - 26px),#5b2d1c calc(100% - 26px))}
+.by-spotify #jukebox{height:152px;background:none;box-shadow:none}.by-spotify #jukebox::before,.by-spotify #jukebox::after{display:none}#sp{display:none}.by-spotify #sp{display:block}.by-spotify #yt{display:none}
 .has-video #jukebox,.ad #jukebox{opacity:1;pointer-events:auto}
-#ad-note{display:none;position:fixed;left:1rem;bottom:calc(200px + 1.5rem);width:320px;text-align:center;z-index:4;font-weight:700}.ad #ad-note{display:block}.ad.hushed #ad-note{color:var(--on)}
-@media(max-width:1100px){#jukebox{left:50%;translate:-50% 0;bottom:.75rem;width:min(356px,calc(100vw - 1.5rem))}#ad-note{left:0;right:0;width:auto;bottom:calc(200px + 1rem)}
-  .by-youtube #play{padding-bottom:245px}
-  .has-video #gift{padding:3.75rem 1.25rem 225px}.has-video .prize{width:min(44vw,21vh)}.has-video #gift h2{font-size:clamp(2.4rem,10vw,4rem);margin-top:.8rem}.has-video #gift .note{margin-top:.7rem}.has-video #gift .pill,.has-video #gift .playing+.pill{margin-top:.8rem}
-  .has-video #gift .panel{padding:.9rem 1.1rem 1.1rem;border-radius:28px}.has-video #gift .panel h2{font-size:clamp(1.6rem,6.5vw,2.6rem);margin-top:.4rem}.has-video .star-squirrel{width:15vh}.has-video #gift .pair img{height:14vh}
-  .has-video #dock{bottom:220px}.has-video #dock-basket{width:min(66vw,32vh)}}
+#ad-note{display:none;position:fixed;left:2rem;bottom:calc(200px + 2.5rem + 58px);width:290px;text-align:center;z-index:4;font-weight:700}.ad #ad-note{display:block}.ad.hushed #ad-note{color:var(--on)}
+@media(max-width:1100px){#jukebox{left:50%;translate:-50% 0;bottom:2.1rem;width:min(300px,calc(100vw - 4rem))}#ad-note{left:0;right:0;width:auto;bottom:calc(200px + 2.1rem + 56px)}
+  .by-youtube #play{padding-bottom:318px}
+  .has-video #gift{padding:3.5rem 1.25rem 290px}.has-video .prize{width:min(40vw,17vh)}.has-video #gift h2{font-size:clamp(2.4rem,10vw,4rem);margin-top:.8rem}.has-video #gift .note{margin-top:.7rem}.has-video #gift .pill,.has-video #gift .playing+.pill{margin-top:.8rem}
+  .has-video #gift .panel{padding:.9rem 1.1rem 1.1rem;border-radius:28px}.has-video #gift .panel h2{font-size:clamp(1.6rem,6.5vw,2.6rem);margin-top:.4rem}.has-video .star-squirrel{width:11vh}.has-video #gift .pair img{height:11vh}
+  .has-video #dock{bottom:290px}.has-video #dock-basket{width:min(66vw,32vh)}}
 /* Christmas Day */
 .t-bricks.xmas{--bg:#c4162f!important}
 .t-bricks.xmas.shown:not(.raining) #pattern{background:repeating-linear-gradient(115deg,#0000 0 6vmax,#a90f26 6vmax 12vmax)!important}
