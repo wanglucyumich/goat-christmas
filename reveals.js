@@ -14,6 +14,30 @@ return {
     act: () => `<svg class="melt" viewBox="0 0 100 130" preserveAspectRatio="none"><path d="M0 18C5 18 5 2 11 2s6 22 12 22S29 8 35 8s6 18 12 18S53 0 60 0s6 24 13 24S79 10 85 10s7 12 15 12v108H0z" fill="#5b2d1c"/></svg>`,
     sound: () => Sound.glug(),
   },
+  kisses: {
+    cards: [["#cfd6e4", "#4a2013"], ["#4a2013", "#fff"], ["#e0314b", "#fff"], ["#fff", "#8c1c3a"]],
+    bits: ["#cfd6e4", "#e0314b", "#ffc23d"].map(c => bit(`<path d="M20 2c3 8 5 13 11 19 8 8 9 12 6 16H3c-3-4-2-8 6-16C15 15 17 10 20 2z" fill="${c}"/><path d="M12 26q-4 3-4 7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`)),
+    act: () => `<div class="foilL"></div><div class="foilR"></div><div class="foilB"></div>`,
+    sound: () => { Sound.paper(); setTimeout(Sound.paper, 260); },
+  },
+  cookies: {
+    cards: [["#ff8fab", "#fff"], ["#fff", "#5b1d4a"], ["#5cb8e6", "#fff"], ["#3a2520", "#fff"]],
+    bits: [["#ff5f9a", 20], ["#5cb8e6", -40], ["#ffc23d", 70]].map(([c, d]) => bit(`<rect x="4" y="15" width="32" height="10" rx="5" fill="${c}" transform="rotate(${d} 20 20)"/>`)).concat(bit(`<circle cx="20" cy="20" r="17" fill="#3a2520"/><circle cx="20" cy="20" r="11" fill="none" stroke="#6a4a3f" stroke-width="3" stroke-dasharray="4 4"/>`)),
+    act: () => `<div class="cream">${many(40, i => `<i style="left:${(i * 37) % 96 + 2}%;top:${(i * 53) % 94 + 2}%;background:${["#ff5f9a", "#5cb8e6", "#ffc23d", "#7ed3b2"][i % 4]};rotate:${i * 47}deg"></i>`)}</div><div class="wafer"></div>`,
+    sound: () => { Sound.snap(); setTimeout(Sound.whoosh, 350); },
+  },
+  spread: {
+    cards: [["#5b2d1c", "#fff"], ["#f3c98b", "#4a2013"], ["#fff", "#8c1c1c"], ["#e0314b", "#fff"]],
+    bits: [bit(`<ellipse cx="20" cy="23" rx="13" ry="14" fill="#c98544"/><path d="M6 19Q20 2 34 19q-14 7-28 0z" fill="#7a4a2a"/>`), bit(`<path d="M7 36V17C2 6 14 4 20 4s18 2 13 13v19z" fill="#e5a961" stroke="#b5703a" stroke-width="3"/>`)],
+    act: () => `<svg class="smear" viewBox="0 0 130 100" preserveAspectRatio="none"><path d="M0 0h110c14 8-6 14 6 24s10 12-2 22 12 16 2 28 8 14-6 26H0z" fill="#5b2d1c"/><path d="M0 18q50 8 104-2M0 50q60-8 102 4M0 80q50 8 100-4" fill="none" stroke="#7a4028" stroke-width="3"/></svg><svg class="knife" viewBox="0 0 60 300"><path d="M14 0c30 10 34 60 30 170H14z" fill="#e7ecf6"/><rect x="12" y="168" width="32" height="130" rx="14" fill="#e0314b"/></svg>`,
+    sound: () => Sound.glug(),
+  },
+  watch: {
+    cards: [["#14183f", "#ffc23d"], ["#ff8fab", "#3a1030"], ["#2b9a7c", "#fff"], ["#ffc23d", "#14183f"]],
+    bits: ["#ff8fab", "#7ed3b2", "#ffc23d", "#8fe3ff"].map(c => bit(`<rect x="5" y="4" width="30" height="32" rx="10" fill="none" stroke="${c}" stroke-width="6"/>`)),
+    act: () => `<div class="dial">${many(12, i => `<u style="rotate:${i * 30}deg"></u>`)}<b class="big"></b><b class="small"></b></div>`,
+    sound: () => { for (let i = 0; i < 8; i++) setTimeout(() => Sound.tick(i), i * 110); }, later: 900,
+  },
   bricks: {
     cards: [["#c4162f", "#fff"], ["#1f7a64", "#fff"], ["#fff", "#c4162f"], ["#ffd873", "#8c1c3a"]],
     bits: [],

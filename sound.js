@@ -57,6 +57,7 @@ const tracks = {
   present: { name: "Unwrapped", bpm: 116, key: 50, scale: MAJ, chords: [4, 5, 6, 1], kick: four, clap: back, hat: off, bass: "x..x..x...x.x...", stab: "x..x..x.........", hook: "6.5.3.5.....3.5.6.5.3.2.....1.2.3...5...3.2.1...2.1.............", voice: "lead" },
   stars: { name: "Super Special Day", bpm: 122, key: 50, scale: MAJ, chords: [1, 5, 6, 4], kick: four, clap: back, hat: "x.xxx.xxx.xxx.xx", bells: true, bass: "x.xxx.xxx.xxx.xx", stab: "x..x..x..x..x.x.", hook: "5..5..6.5..3....5..5..6.7..5....8..8..7.6..5..3.4..4..5.6...8...", voice: "lead" },
 };
+Object.assign(tracks, { kisses: tracks.chocolate, cookies: tracks.cracker, spread: tracks.present, watch: tracks.lights });
 /* Synths. duck dips everything but the drums on each kick, the pumping sound of modern pop. */
 let duck, echo;
 function desk() {
@@ -156,6 +157,8 @@ const S = {
   glug: () => { for (let i = 0; i < 6; i++) tone(120 + i * 26, i * .15, .13, "sine", .35, 230 + i * 34); noise(0, .9, 300, .2, "lowpass"); },
   shatter: () => { noise(0, .35, 5200, .6, "highpass"); for (let i = 0; i < 14; i++) tone(1900 + Math.random() * 3200, Math.random() * .5, .22, "sine", .05); },
   rip: () => { for (let i = 0; i < 9; i++) noise(i * .045, .05, 2200 + i * 350, .3); },
+  blow: () => { noise(0, .35, 1400, .35, "bandpass", 500); },
+  tick: i => { tone(i % 2 ? 1500 : 1900, 0, .03, "square", .12); noise(0, .02, 6000, .15); },
   squeak: () => { tone(620, 0, .13, "triangle", .2, 1250); tone(1150, .15, .2, "triangle", .2, 520); },
   snap: () => { noise(0, .06, 2600, .5); tone(240, 0, .07, "triangle", .3, 90); },
   click: i => { tone(700 + i * 90, 0, .05, "square", .08); noise(.01, .04, 4200, .25); tone(160, .02, .08, "triangle", .3); },

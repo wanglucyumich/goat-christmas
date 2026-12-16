@@ -125,7 +125,18 @@ function openDoor(g, b) {
   setTimeout(() => { busy = false; enter(g, b, false); }, calm ? 50 : 900);
 }
 
-/* ---------- the songs, in YouTube's own player ---------- */
+/* ---------- the songs, in Spotify's or YouTube's own player ---------- */
+const spotifyOf = s => (String(s || "").match(/spotify(?:\.com\/(?:intl-\w+\/)?track\/|:track:)(\w{22})/) || [])[1];
+let spotifyApi;
+const spotify = () => spotifyApi ||= new Promise((ok, no) => {
+  window.onSpotifyIframeApiReady = ok;
+  document.head.append(Object.assign(document.createElement("script"), { src: "https://open.spotify.com/embed/iframe-api/v1", onerror: () => { spotifyApi = null; no(); } }));
+});
+// Jump to the best line. Only whole songs have one: a logged-out preview is about 30 seconds, so it plays as it comes.
+const jumpTo = (c, d, start) => { if (start && d.duration > 45000 && d.position < start * 1000 - 1500) { c.seek(start); return true; } return false; };
+// True when a song or preview has run out, rather than been paused partway.
+const ranOut = d => d.isPaused && d.duration && (d.position === 0 || d.duration - d.position < 400);
+
 const jukebox = (() => {
   let player, loaded = false, wanted = null, playing = false, backup = 0, fallback = null;
   const idOf = s => (String(s || "").match(/(?:v=|youtu\.be\/|embed\/|shorts\/|^)([\w-]{11})(?![\w-])/) || [])[1];
@@ -145,33 +156,34 @@ const jukebox = (() => {
     document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api", onerror: () => { loaded = false; } }));
   }
   /* Spotify: same idea with its own player. Without a Spotify login it plays a short preview. */
-  let sp, spReady = false, spAsked = false, spWanted = null;
-  const spotifyOf = s => (String(s || "").match(/spotify(?:\.com\/(?:intl-\w+\/)?track\/|:track:)(\w{22})/) || [])[1];
+  let sp, spReady = false, spAsked = false, spWanted = null, spStart = 0, jumped = false;
   function spFetch() {
     if (spAsked) return; spAsked = true;
-    window.onSpotifyIframeApiReady = api => api.createController($("#sp-frame"), { uri: spWanted, width: "100%", height: 152 }, c => {
+    spotify().then(api => api.createController($("#sp-frame"), { uri: spWanted, width: "100%", height: 152 }, c => {
       sp = c;
-      c.addListener("ready", () => { spReady = true; if (fallback && spWanted) c.play(); });
+      c.addListener("ready", () => { spReady = true; if (fallback && spWanted && Sound.isOn()) c.play(); });
       c.addListener("playback_update", e => {
         if (!spWanted) return; const d = e.data;
+        // Go round again when a song or preview runs out. A pause in the middle is hers, so leave that alone.
+        if (playing && fallback && Sound.isOn() && ranOut(d)) { jumped = false; c.restart ? c.restart() : c.play(); return; }
+        if (!d.isPaused && !jumped && d.duration) jumped = jumpTo(c, d, spStart) || d.position > 0;
         if (!d.isPaused && d.position > 0) { playing = true; clearTimeout(backup); if (fallback) Sound.stop(); else c.pause(); }
       });
-    });
-    document.head.append(Object.assign(document.createElement("script"), { src: "https://open.spotify.com/embed/iframe-api/v1", onerror: () => { spAsked = false; } }));
+    })).catch(() => { spAsked = false; });
   }
   const kind = k => { room.classList.toggle("by-spotify", k === "sp"); };
   return {
     // Get the song ready while she plays the game, so it can start right on the reveal.
-    cue(g) { const track = spotifyOf(g.song), id = track ? null : idOf(g.song); playing = false; fallback = null; spWanted = track ? `spotify:track:${track}` : null; kind(track ? "sp" : "yt"); if (track) { wanted = null; if (sp) { spReady = false; sp.loadUri(spWanted); } else spFetch(); return; } wanted = id ? { videoId: id, startSeconds: g.songStart || 0 } : null; if (!id) return; fetchPlayer(); if (player && player.ok) player.cueVideoById(wanted); },
+    cue(g) { const track = spotifyOf(g.song), id = track ? null : idOf(g.song); playing = false; fallback = null; spWanted = track ? `spotify:track:${track}` : null; spStart = g.songStart || 0; jumped = false; kind(track ? "sp" : "yt"); if (track) { wanted = null; if (sp) { spReady = false; sp.loadUri(spWanted); } else spFetch(); return; } wanted = id ? { videoId: id, startSeconds: g.songStart || 0 } : null; if (!id) return; fetchPlayer(); if (player && player.ok) player.cueVideoById(wanted); },
     play(g, delay) {
       fallback = g.theme;
       if (!wanted && !spWanted) return void Sound.play(g.theme, delay);
       room.classList.add("has-video");
-      if (spWanted) { if (spReady) sp.play(); } else if (player && player.ok) player.playVideo();
+      if (spWanted) { if (spReady && Sound.isOn()) sp.play(); } else if (player && player.ok) player.playVideo();
       backup = setTimeout(useBackup, 4000);
     },
     stop() { clearTimeout(backup); if (spWanted && sp) sp.pause(); fallback = null; wanted = null; spWanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
-    mute(m) { if (player && player.ok) m ? player.mute() : player.unMute(); },
+    mute(m) { if (spWanted && sp && fallback) m ? sp.pause() : sp.play(); if (player && player.ok) m ? player.mute() : player.unMute(); },
   };
 })();
 
@@ -337,7 +349,27 @@ function openBasket() {
     li.append(b); ul.append(li);
   });
   basket.showModal(); Sound.ready(); full ? Sound.full() : Sound.note(got.length);
+  full ? basketMusic(FULL_BASKET_SONG, FULL_BASKET_SONG_START) : basketMusic(BASKET_SONG, BASKET_SONG_START);
 }
+let bp, bpUri = null, bpGoing = false, bpStart = 0, bpJumped = false;
+function basketMusic(link, from) {
+  bpStart = from || 0; bpJumped = false;
+  const id = spotifyOf(link), box = $("#basket-player"); box.hidden = !id; if (!id) return;
+  const uri = `spotify:track:${id}`, start = () => { if (basket.open && Sound.isOn()) bp.play(); };
+  bpGoing = false;
+  if (bp) { if (uri === bpUri) start(); else { bpUri = uri; bp.loadUri(uri); } return; }
+  if (bpUri) { bpUri = uri; return; }
+  bpUri = uri;
+  spotify().then(api => api.createController($("#basket-frame"), { uri: bpUri, width: "100%", height: 152 }, c => {
+    bp = c; c.addListener("ready", start);
+    c.addListener("playback_update", e => {
+      const d = e.data; if (!basket.open) { if (!d.isPaused) c.pause(); return; }
+      if (bpGoing && Sound.isOn() && ranOut(d)) { bpGoing = bpJumped = false; c.restart ? c.restart() : c.play(); }
+      else if (!d.isPaused) { if (!bpJumped && d.duration) bpJumped = jumpTo(c, d, bpStart) || d.position > 0; if (d.position > 0) bpGoing = true; }
+    });
+  })).catch(() => { bpUri = null; box.hidden = true; });
+}
+basket.addEventListener("close", () => { if (bp) bp.pause(); });
 $("#open-basket").onclick = openBasket;
 
 /* ---------- confetti and fireworks ---------- */
@@ -382,6 +414,51 @@ const themes = {
         fall(b); Sound.snap(); if (++n < 5) return;
         all.filter(x => !x.classList.contains("gone")).forEach((x, i) => later(() => { fall(x); Sound.snap(); }, 250 + i * 90)); finish(1500);
       });
+    },
+  },
+  kisses: {
+    say: "Unwrap the kisses",
+    make(stage, finish, say) {
+      const foil = ["#cfd6e4", "#e0314b", "#2b9a7c", "#ffc23d", "#cfd6e4", "#e0314b", "#2b9a7c"];
+      stage.innerHTML = `<div class="kisses">${foil.map((c, i) => `<button type="button" aria-label="Kiss ${i + 1}"><svg viewBox="-34 -50 68 80" aria-hidden="true"><path d="M0-34C4-20 8-12 18-2c12 12 16 20 10 26H-28c-6-6-2-14 10-26C-8-12-4-20 0-34z" fill="#4a2013"/><path d="M-12 4q-8 6-9 13" fill="none" stroke="#8a4a30" stroke-width="4" stroke-linecap="round"/><g class="foil"><path d="M0-34C4-20 8-12 18-2c12 12 16 20 10 26H-28c-6-6-2-14 10-26C-8-12-4-20 0-34z" fill="${c}"/><path d="M0-34C2-18 4-6 2 24h26c6-6 2-14-10-26C8-12 4-20 0-34z" opacity=".16"/><path d="M-12 4q-8 6-9 13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M0-32q10-14 22-8l-2 7q-10-4-18 4z" fill="#fff"/></g></svg></button>`).join("")}</div>`;
+      let n = 0;
+      stage.querySelectorAll("button").forEach(b => b.onclick = () => { if (b.classList.contains("bare")) return; b.classList.add("bare"); Sound.paper(); Sound.note(n); n++; if (n === foil.length) { say("Mwah!"); finish(1100); } else if (n === 4) say("Keep going"); });
+    },
+  },
+  cookies: {
+    say: "Blow out the candles",
+    make(stage, finish, say) {
+      const c = ["#ff8fab", "#5cb8e6", "#ffc23d", "#7ed3b2", "#b9a5ff"];
+      stage.innerHTML = `<div class="cake"><div class="candles">${c.map((x, i) => `<button type="button" aria-label="Candle ${i + 1}" style="--c:${x}"><i class="smoke"></i><i class="fire"></i><i class="wax"></i></button>`).join("")}</div><svg viewBox="0 0 400 190" aria-hidden="true">${[130, 70].map(y => `<ellipse cx="200" cy="${y + 34}" rx="180" ry="26" fill="#2a1a16"/><path d="M28 ${y + 6}h344v24q-172 40-344 0z" fill="#fff"/><g stroke-width="7" stroke-linecap="round"><path d="M60 ${y + 30}l6 5M180 ${y + 42}h9M300 ${y + 36}l8-3" stroke="#ff5f9a"/><path d="M100 ${y + 36}l8 3M240 ${y + 42}l9-2M345 ${y + 26}l7-3" stroke="#5cb8e6"/><path d="M140 ${y + 41}l8-2M275 ${y + 39}h8" stroke="#ffc23d"/></g><ellipse cx="200" cy="${y}" rx="180" ry="30" fill="#3a2520"/><ellipse cx="200" cy="${y - 2}" rx="148" ry="20" fill="none" stroke="#5a3d34" stroke-width="6" stroke-dasharray="14 12"/>`).join("")}</svg></div>`;
+      let n = 0;
+      stage.querySelectorAll("button").forEach(b => b.onclick = () => { if (b.classList.contains("out")) return; b.classList.add("out"); Sound.blow(); n++; if (n === 3) say("Make a wish"); if (n === c.length) { say("Wish granted"); Sound.note(6); finish(1100); } });
+    },
+  },
+  spread: {
+    say: "Spread it on the toast",
+    make(stage, finish, say) {
+      stage.innerHTML = `<div class="toast-slice"><canvas></canvas></div>`;
+      const c = $("canvas", stage), x = c.getContext("2d", { willReadFrequently: true });
+      c.width = c.clientWidth; c.height = c.clientHeight; x.lineCap = x.lineJoin = "round"; x.lineWidth = c.width / 4.2;
+      let at = null, moves = 0, over = false;
+      const pos = e => { const q = c.getBoundingClientRect(); return [(e.clientX - q.left) * c.width / q.width, (e.clientY - q.top) * c.height / q.height]; };
+      const check = () => { if (over) return; const d = x.getImageData(0, 0, c.width, c.height).data; let full = 0, all = 0; for (let i = 3; i < d.length; i += 160) { all++; if (d[i] > 60) full++; } if (full / all > .6) { over = true; say("Perfect"); Sound.note(5); finish(1000); } };
+      const line = (from, to, w, s) => { x.lineWidth = w; x.strokeStyle = s; x.beginPath(); x.moveTo(...from); x.lineTo(to[0] + .1, to[1]); x.stroke(); };
+      const rub = e => { const p = pos(e), w = c.width / 4.2; line(at || p, p, w, "#5b2d1c"); line((at || p).map(v => v - w * .18), p.map(v => v - w * .18), w * .1, "#8a4a30"); at = p; if (++moves % 5 === 0) Sound.scratch(); if (moves % 8 === 0) check(); };
+      // Listen on the whole table, so a swipe can start off the edge of the toast.
+      stage.style.touchAction = "none";
+      stage.onpointerdown = e => { stage.setPointerCapture(e.pointerId); at = null; rub(e); };
+      stage.onpointermove = e => { if (at) rub(e); };
+      stage.onpointerup = stage.onpointercancel = () => { at = null; check(); };
+    },
+  },
+  watch: {
+    say: "Try on some covers",
+    make(stage, finish, say) {
+      const looks = [["#ff8fab", "Cute"], ["#2b9a7c", "Sporty"], ["#e0314b", "Festive"], ["#8fe3ff", "Icy"], ["#ffc23d", "That's the one!"]];
+      stage.innerHTML = `<button type="button" class="wrist" aria-label="Change the cover"><svg viewBox="0 0 240 340" aria-hidden="true"><path d="M78 0h84l10 84H68zM68 256h104l-10 84H78z" fill="#3a2c7a"/><rect class="cover" x="36" y="76" width="168" height="188" rx="52"/><rect x="202" y="136" width="14" height="40" rx="7" fill="#d4d9e6"/><rect x="54" y="94" width="132" height="152" rx="36" fill="#0f1330"/><g stroke-linecap="round" stroke="#fff"><path class="minute" d="M120 170v-46" stroke-width="8"/><path class="hour" d="M120 170l26 16" stroke-width="10"/></g><circle cx="120" cy="170" r="8" fill="#ff5f9a"/></svg></button>`;
+      const b = $(".wrist", stage); let n = 0;
+      b.onclick = () => { if (n >= looks.length) return; b.style.setProperty("--cover", looks[n][0]); b.style.setProperty("--turn", n + 1); say(looks[n][1]); again(b, "bop"); Sound.click(n); n++; if (n === looks.length) { Sound.note(7); finish(1200); } };
     },
   },
   bricks: {
