@@ -3,115 +3,122 @@
 
    Each { ... } block is one house on the street.
 
-     date   the day its door unlocks (year-month-day)
-     toy    the little game she plays before the note appears. Pick from:
-            "lights"     tap the bulbs to light them
-            "present"    tap to unwrap
-            "frost"      rub the frost off a window
-            "cracker"    pull a Christmas cracker apart
-            "fireworks"  launch fireworks
-            "stars"      join the stars to draw a 2
-     title  the big line
-     note   your message. Use \n to start a new line
-     photo  optional: a picture you added to this folder, like "us.jpg"
-     link   optional: a web address, like "https://..."
+     date    the day its door unlocks (year-month-day)
+     theme   what the page turns into. Pick from:
+             "chocolate"  snap a giant chocolate bar
+             "bricks"     build a Christmas tree out of toy bricks
+             "chicken"    ring a doorbell, food arrives
+             "spicy"      turn up the heat until the page is on fire
+             "glow"       switch off the lamp, something glows
+             "takeout"    drive a scooter to her house
+             "frost"      rub the frost off a window
+             "lights"     switch on a string of lights
+             "fireworks"  launch fireworks
+             "cracker"    pull a Christmas cracker
+             "present"    unwrap a big present
+             "stars"      join the stars to draw a 2
+     hint    what she hears if she knocks before the day. "" means no hint
+     gift    the big reveal
+     note    your message under it. Use \n to start a new line
+     countdown  the big cards that flash up one by one before the reveal
+     big     optional: true gives it the extra special ending
+     photo   optional: a picture you added to this folder, like "us.jpg"
+     link    optional: a web address, like a gift card link
      linkText  optional: the words on the link's button
 
    Want more days? Copy a block, paste it, change the date.
-   The street grows by itself.
    ===================================================================== */
 
 const NAME = "Rachel";
+const FULL_NAME = "Rachel “the goat” Dagher";
 
 const GIFTS = [
   {
     date: "2026-12-24",
-    toy: "lights",
-    title: "It's Christmas Eve!",
-    note: "The street is officially open. Your first present has a 24 on it. Go find it!",
-    photo: "",
-    link: "",
-    linkText: "",
+    theme: "chocolate",
+    hint: "Don't leave it near the fireplace.",
+    gift: "Chocolate",
+    note: "Something sweet to start us off. The first thing in your basket!",
+    countdown: ["It's sweet", "It snaps", "It won't last"],
   },
   {
     date: "2026-12-25",
-    toy: "present",
-    title: "Merry Christmas, Rachel!",
-    note: "The big day. Look for the present with a 25 on it.",
-    photo: "",
-    link: "",
-    linkText: "",
+    theme: "bricks",
+    hint: "Whatever you do, don't step on it.",
+    gift: "Lego",
+    note: "Merry Christmas to the goat. We're building it together.",
+    countdown: ["Merry Christmas", "Rachel", "Ready?"],
+    big: true,
   },
   {
     date: "2026-12-26",
-    toy: "frost",
-    title: "Christmas isn't over yet",
-    note: "Everyone else is done with presents. You still have a week of doors to go. Today's says 26.",
-    photo: "",
-    link: "",
-    linkText: "",
+    theme: "chicken",
+    hint: "Be home for this one. Listen for the doorbell.",
+    gift: "Fluffies",
+    note: "Delivered to your door today. Yes, actually today. Go get a plate.",
+    countdown: ["It's hot", "It's crispy", "It's on its way"],
   },
   {
     date: "2026-12-27",
-    toy: "cracker",
-    title: "Bang!",
-    note: "Why did the snowman look through the carrots? He was picking his nose.\n\nYour real present has a 27 on it.",
-    photo: "",
-    link: "",
-    linkText: "",
+    theme: "spicy",
+    hint: "Keep some milk nearby.",
+    gift: "Buldak",
+    note: "No crying. Goats don't cry.",
+    countdown: ["You said", "you like", "it spicy"],
   },
   {
+    // Not decided yet: change gift and note when you know what it is.
     date: "2026-12-28",
-    toy: "present",
-    title: "One more to unwrap",
-    note: "That was the practice one. The real one says 28.",
-    photo: "",
-    link: "",
-    linkText: "",
+    theme: "frost",
+    hint: "My lips are frozen shut.",
+    gift: "A secret present",
+    note: "It's in the basket, but it stays wrapped until I see you.",
+    countdown: ["It's cold", "It's wrapped", "It's a secret"],
   },
   {
     date: "2026-12-29",
-    toy: "frost",
-    title: "Stay in and stay warm",
-    note: "Blanket on, phone down, present number 29 open.",
-    photo: "",
-    link: "",
-    linkText: "",
+    theme: "glow",
+    hint: "It's a bit shy until the lights go out.",
+    gift: "A Smiski",
+    note: "Which one is it? You'll find out when you open the box.",
+    countdown: ["It's tiny", "It's shy", "It glows"],
   },
   {
+    // Not decided yet
     date: "2026-12-30",
-    toy: "lights",
-    title: "Nearly a new year",
-    note: "Two days left of this one. Number 30 is waiting for you.",
-    photo: "",
-    link: "",
-    linkText: "",
+    theme: "lights",
+    hint: "Nice try, goat.",
+    gift: "Another secret present",
+    note: "Also wrapped. Also not telling you.",
+    countdown: ["Lights on", "Eyes closed", "No peeking"],
   },
   {
+    // Not decided yet
     date: "2026-12-31",
-    toy: "fireworks",
-    title: "Happy New Year's Eve!",
-    note: "Open number 31 before midnight.",
-    photo: "",
-    link: "",
-    linkText: "",
+    theme: "fireworks",
+    hint: "It goes bang, then it goes in the basket.",
+    gift: "A New Year's Eve secret",
+    note: "The last surprise of 2026. See you next year!",
+    countdown: ["One year", "One night", "One last bang"],
   },
   {
     date: "2027-01-01",
-    toy: "cracker",
-    title: "Hello, 2027!",
-    note: "First present of the year. It has a 1 on it. Only one house left after this.",
-    photo: "",
+    theme: "takeout",
+    hint: "You won't have to cook.",
+    gift: "A Grubhub gift card",
+    note: "First dinner of the year is on me. You pick.",
     link: "",
-    linkText: "",
+    linkText: "Use your gift card",
+    countdown: ["New year", "Same goat", "Very hungry"],
   },
   {
+    // The big one. Change gift and note once you've picked it.
     date: "2027-01-02",
-    toy: "stars",
-    title: "Happy two years, Rachel!",
-    note: "This is the day the whole street was counting down to. Two whole years!\n\nYour last present has a 2 on it.",
-    photo: "",
-    link: "",
-    linkText: "",
+    theme: "stars",
+    hint: "This is the big one. I'm not saying a word.",
+    gift: "The big one",
+    note: "Happy two years, Rachel. This one's too big for a web page, so you get it in person, with the whole basket.",
+    countdown: ["Two years", "730 days", "One goat", "One last present"],
+    big: true,
   },
 ];

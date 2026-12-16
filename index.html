@@ -4,32 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#34429a">
-<title>Rachel Street</title>
+<meta name="theme-color" content="#a52f68">
+<title>Hello, Rachel</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M3 16 16 4l13 12v13H3z' fill='%23e0314b'/%3E%3Cpath d='M3 16 16 4l13 12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 29V18h8v11z' fill='%23ffd873'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/bagel-fat-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <canvas id="snow" aria-hidden="true"></canvas>
-<header>
-  <h1 id="heading">Rachel Street</h1>
-  <p id="intro"></p>
-  <p id="status" aria-live="polite"></p>
-</header>
-<main id="town" aria-label="Houses on the street"></main>
-<button id="sound" type="button" aria-pressed="true">Sound on</button>
+<button id="sound" class="sound" type="button" aria-pressed="true">Sound on</button>
+
+<section id="story" aria-label="A walk to your street">
+  <div id="scene">
+    <div id="evening"></div>
+    <div id="hills"></div>
+    <div id="ground"></div>
+    <div id="world"></div>
+    <button id="goat" type="button" aria-label="Say hi to the goat"></button>
+    <div id="captions"></div>
+    <button id="skip" type="button">Skip to the street</button>
+  </div>
+</section>
+
+<section id="street">
+  <svg class="drip" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#fbfdff" d="M0 0h1200v30c-40 0-40 26-80 26s-50-34-100-34-50 40-100 40-60-44-110-44-50 26-90 26-50-30-100-30-60 48-110 48-50-40-100-40-50 24-90 24-50-28-100-28-50 42-110 42S60 30 0 30z"/></svg>
+  <header>
+    <h2 id="heading"></h2>
+    <p id="intro"></p>
+    <p id="status" aria-live="polite"></p>
+  </header>
+  <main id="town" aria-label="Houses on the street"></main>
+  <button id="open-basket" type="button"><span id="mini"></span><span id="tally"></span></button>
+</section>
+
 <div id="toast" role="status"></div>
+
 <dialog id="room" aria-labelledby="room-title">
-  <button id="close" type="button" aria-label="Close the door">
-    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>
-  </button>
+  <div id="cards" aria-hidden="true"><i></i><i></i><i></i></div>
+  <button class="sound" type="button" aria-pressed="true">Sound on</button>
+  <div id="pattern" aria-hidden="true"></div>
   <div id="play"></div>
   <div id="gift" hidden></div>
+  <div id="dock" hidden><div id="dock-basket"></div><p id="dock-count" role="status"></p></div>
   <canvas id="sparks" aria-hidden="true"></canvas>
+  <button class="close" type="button" aria-label="Back to the street"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
 </dialog>
+
+<dialog id="basket" aria-labelledby="basket-title">
+  <button class="close" type="button" aria-label="Back to the street"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg></button>
+  <h2 id="basket-title"></h2>
+  <p id="basket-note"></p>
+  <div id="basket-art"></div>
+  <dl id="totals" hidden></dl>
+  <ul id="basket-list"></ul>
+</dialog>
+
 <noscript>This calendar needs JavaScript turned on to open its doors.</noscript>
 <script src="gifts.js"></script>
+<script src="art.js"></script>
+<script src="sound.js"></script>
 <script src="app.js"></script>
+<script src="story.js"></script>
 </body>
 </html>

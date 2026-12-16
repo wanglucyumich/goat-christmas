@@ -1,0 +1,69 @@
+"use strict";
+/* Every drawing on the site. */
+const Art = (() => {
+const win = (x, y, w = 26, h = 30) =>
+  `<g class="lit"><rect class="win" x="${x}" y="${y}" width="${w}" height="${h}" rx="4" stroke="#fff" stroke-width="4"/></g><path d="M${x + w / 2} ${y}v${h}M${x} ${y + h / 2}h${w}" stroke="#fff" stroke-width="2.5"/><path d="M${x - 3} ${y + h + 2}h${w + 6}" stroke="#fbfdff" stroke-width="7" stroke-linecap="round"/>`;
+const round = (y, r = 14) => `<g class="lit"><circle class="win" cx="100" cy="${y}" r="${r}" stroke="#fff" stroke-width="4"/></g><path d="M100 ${y - r}v${2 * r}M${100 - r} ${y}h${2 * r}" stroke="#fff" stroke-width="2.5"/>`;
+const snow = d => `<path d="${d}" fill="none" stroke="#fbfdff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`;
+const chimney = (x, y, c) => `<path d="M${x} ${y}h20v55h-20z" fill="${c}"/>` + snow(`M${x} ${y}h20`);
+const looks = [
+  { wall: "#e0314b", roof: "#8c1c3a", door: "#1f7a64" },
+  { wall: "#ffc23d", roof: "#d9702b", door: "#34429a" },
+  { wall: "#2b9a7c", roof: "#14564c", door: "#e0314b" },
+  { wall: "#ff8fab", roof: "#b83a68", door: "#1f7a64" },
+  { wall: "#5cb8e6", roof: "#2a5fa8", door: "#e0314b" },
+];
+const shapes = [
+  c => chimney(138, 34, c.roof) + `<path d="M30 100h140v150H30z" fill="${c.wall}"/><path d="M16 110 100 28l84 82z" fill="${c.roof}"/>` + snow("M16 110 100 28l84 82") + round(84) + win(46, 117, 24, 24) + win(130, 117, 24, 24),
+  c => `<path d="M30 250V92h22V66h22V40h52v26h22v26h22v158z" fill="${c.wall}"/>` + snow("M30 92h22M52 66h22M74 40h52M126 66h22M148 92h22") + win(87, 62) + win(44, 112) + win(130, 112),
+  c => chimney(44, 26, c.roof) + `<path d="M30 100h140v150H30z" fill="${c.wall}"/><path d="M18 108 44 58l56-28 56 28 26 50z" fill="${c.roof}"/>` + snow("M18 108 44 58l56-28 56 28 26 50") + win(85, 66, 30, 28) + win(46, 118, 24, 22) + win(130, 118, 24, 22),
+  c => `<path d="M30 250V108c22 0 26-18 28-36 3-28 20-42 42-42s39 14 42 42c2 18 6 36 28 36v142z" fill="${c.wall}"/>` + snow("M30 108c22 0 26-18 28-36 3-28 20-42 42-42s39 14 42 42c2 18 6 36 28 36") + round(72, 15) + win(50, 112) + win(124, 112),
+  c => `<path d="M30 80h140v170H30z" fill="${c.wall}"/><path d="M22 92 42 34h116l20 58z" fill="${c.roof}"/>` + snow("M22 92 42 34h116l20 58") + win(58, 52, 24, 26) + win(118, 52, 24, 26) + win(46, 110) + win(128, 110),
+];
+const heartHouse = c => chimney(146, 40, c.roof) + `<path d="M26 100h148v150H26z" fill="${c.wall}"/><path d="M10 112 100 18l90 94z" fill="${c.roof}"/>` + snow("M10 112 100 18l90 94") +
+  `<g class="lit"><path class="win" d="M100 100C70 80 78 58 91 62c5 1 8 5 9 9 1-4 4-8 9-9 13-4 21 18-9 38z" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>` + win(42, 117, 24, 26) + win(134, 117, 24, 26);
+const house = (i, finale) => { const c = finale ? looks[0] : looks[(i + Math.floor(i / 5) * 2) % 5]; return { look: c, svg: `<svg viewBox="0 0 200 260" aria-hidden="true">${(finale ? heartHouse : shapes[i % 5])(c)}</svg>` }; };
+
+const tree = `<svg viewBox="0 0 100 150" aria-hidden="true"><path d="M44 125h12v25H44z" fill="#7a4a3a"/><path d="M50 8 80 60H66l26 34H74l22 34H4l22-34H8l26-34H20z" fill="#1c6b5a" stroke="#1c6b5a" stroke-width="6" stroke-linejoin="round"/><path d="M50 8 66 36q-8 8-16 0-8 8-16 0z" fill="#fbfdff" stroke="#fbfdff" stroke-width="6" stroke-linejoin="round"/></svg>`;
+
+/* Presents, all on a 100 by 100 square */
+const wrapped = (c, r) => `<path d="M14 44h72v48H14z" fill="${c}"/><path d="M8 30h84v18H8z" fill="${c}"/><path d="M8 44h84v4H8z" fill="#0003"/><path d="M43 30h14v62H43z" fill="${r}"/><path d="M50 31C24 30 26 6 40 10c7 2 10 12 10 21 0-9 3-19 10-21 14-4 16 20-10 21z" fill="${r}"/>`;
+const brick = (x, y, w, c) => `<path d="M${x + 5} ${y - 6}h${w / 2 - 10}v8H${x + 5}zM${x + w / 2 + 5} ${y - 6}h${w / 2 - 10}v8h-${w / 2 - 10}z" fill="${c}"/><rect x="${x}" y="${y}" width="${w}" height="22" rx="2" fill="${c}"/><path d="M${x} ${y + 17}h${w}v5h-${w}z" fill="#0002"/>`;
+const items = {
+  chocolate: `<g transform="rotate(10 50 50)"><path d="M26 6h48v52H26z" fill="#5b2d1c"/><path d="M42 6v52M58 6v52M26 24h48M26 42h48" stroke="#8a4a30" stroke-width="3"/><path d="M22 46l7 6 7-6 7 6 7-6 7 6 7-6 7 6 7-6v48H22z" fill="#e0314b"/><path d="M22 62h56v18H22z" fill="#ffd873"/></g>`,
+  bricks: brick(10, 70, 80, "#2b9a7c") + brick(24, 44, 56, "#e0314b") + brick(16, 18, 56, "#ffc23d"),
+  spicy: `<path d="M62 8 50 60M76 10 56 60" stroke="#ffd9a0" stroke-width="5" stroke-linecap="round"/><path d="M14 52c2-22 18-12 22-20s18-6 22 2 24 0 28 18z" fill="#ff9d3b"/><path d="M22 50c4-14 12-4 16-10s10 2 14 0 14 0 16 10" fill="none" stroke="#e8601c" stroke-width="4"/><path d="M6 50h88c0 24-12 38-26 44H32C18 88 6 74 6 50z" fill="#1d1216"/><path d="M50 58c10 9 13 16 9 24-3 6-15 6-18 0-3-5 0-9 3-12 1 4 3 5 5 4 2-5-1-10 1-16z" fill="#ff5a2b"/>`,
+  glow: `<path d="M16 34 50 22l34 12v46L50 94 16 80z" fill="#1c6b5a"/><path d="M16 34l34 12v48L16 80z" fill="#2b9a7c"/><path d="M16 34 50 22l34 12-34 12z" fill="#c9ffb8"/><path d="M50 4v10M26 10l5 9M74 10l-5 9" stroke="#c9ffb8" stroke-width="5" stroke-linecap="round"/><path d="M26 60c0-8 12-5 12 2 0 6-6 5-6 11M32 80v.5" fill="none" stroke="#c9ffb8" stroke-width="5" stroke-linecap="round"/>`,
+  takeout: `<g transform="rotate(-8 50 50)"><rect x="6" y="24" width="88" height="56" rx="8" fill="#ff7a1f"/><path d="M28 24h13v56H28z" fill="#fff"/><path d="M34 46C14 46 14 26 26 29c5 1 8 10 8 17 0-7 3-16 8-17 12-3 12 17-8 17z" fill="#fff"/><path d="M62 36v12a5 5 0 0 0 10 0V36M67 36v32M82 36c-6 4-6 16 0 18v14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`,
+  chicken: `<path d="M24 24C12 12 22 2 34 8c8-8 24-8 30 0 12-6 22 6 12 16z" fill="#e58a2e"/><path d="M34 18c4-6 10-4 12 0M56 16c4-5 10-2 10 2" fill="none" stroke="#b85a16" stroke-width="4" stroke-linecap="round"/><path d="M14 24h72l-8 70H22z" fill="#e0314b"/><path d="M30 24h10l2 70h-9zM60 24h10l-3 70h-9z" fill="#fff"/>`,
+  frost: wrapped("#7cc4ee", "#fff"), lights: wrapped("#2b9a7c", "#ffd873"), fireworks: wrapped("#7b5fd0", "#ffd873"), cracker: wrapped("#e0314b", "#fff"), present: wrapped("#ff8fab", "#fff"),
+  stars: wrapped("#ffc23d", "#e0314b"),
+};
+const item = t => items[t] || items.present;
+
+/* A wicker basket with whatever is already in it */
+const basket = list => {
+  const n = list.length, big = list.includes("stars"), rest = list.filter(t => t !== "stars"), per = Math.max(4, Math.ceil(rest.length / 2));
+  let inside = big ? `<svg x="95" y="-8" width="110" height="110" viewBox="0 0 100 100">${item("stars")}</svg>` : "";
+  const back = rest.slice(per), front = rest.slice(0, per);
+  const row = (a, y, s) => a.map((t, i) => { const x = a.length === 1 ? 150 : 52 + i * 196 / (a.length - 1); return `<svg x="${x - s / 2}" y="${y + (i % 2) * 8}" width="${s}" height="${s}" viewBox="0 0 100 100" overflow="visible"><g transform="rotate(${(i % 3 - 1) * 9} 50 50)">${item(t)}</g></svg>`; }).join("");
+  inside += row(back, big ? 50 : 42, 64) + row(front, 84, 68);
+  return `<svg viewBox="0 -14 300 264" aria-hidden="true"><path d="M30 150C30 -32 270 -32 270 150" fill="none" stroke="#8f5526" stroke-width="13"/><ellipse cx="150" cy="146" rx="132" ry="17" fill="#5f3617"/>${inside}
+  <path d="M20 146h260l-28 96q-2 6-9 6H57q-7 0-9-6z" fill="#c98544"/><path d="M27 170h246M34 194h232M41 218h218" stroke="#a5672f" stroke-width="5"/><path d="M62 150l12 96M106 150l6 96M150 150v96M194 150l-6 96M238 150l-12 96" stroke="#a5672f" stroke-width="5"/><path d="M18 146h264" stroke="#e0a35f" stroke-width="16" stroke-linecap="round"/>
+  <path d="M150 166c-42-26-58 22-34 26 14 2 28-12 34-26 6 14 20 28 34 26 24-4 8-52-34-26z" fill="#e0314b"/><path d="M144 172l-20 46 16-6 10-32 10 32 16 6-20-46z" fill="#b01f3c"/><circle cx="150" cy="172" r="10" fill="#ff6b7f"/></svg>`;
+};
+
+/* The goat */
+const goat = (o = {}) => { const b = o.body || "#fff6e6", d = o.dark || "#e9d3b4", s = o.scarf || "#e0314b", s2 = o.scarf2 || "#b01f3c", leg = (x, n, c) => `<g class="leg l${n}"><path d="M${x} 132h16v48h-16z" fill="${c}"/><path d="M${x - 1} 176h18v12h-18z" fill="#5b3a2a"/></g>`;
+return `<svg viewBox="0 0 240 200" aria-hidden="true">${leg(66, 2, d)}${leg(140, 1, d)}
+<path d="M48 96q-22-8-18-28 16 2 26 16z" fill="${d}"/><rect x="42" y="78" width="126" height="72" rx="35" fill="${b}"/><path d="M60 140q10 12 20 0 10 12 20 0 10 12 20 0 10 12 20 0" fill="${b}"/>
+${leg(54, 1, b)}${leg(126, 2, b)}<g class="load"></g>
+<path d="M134 118q-6-50 24-66h22l-6 62z" fill="${b}"/>
+<g class="head"><path d="M170 34q-4-28-30-26 14 8 13 32zM186 32q2-28-22-30 12 10 9 34z" fill="#8a6a54"/><path d="M150 46q-26-2-30 14 18 8 34-2z" fill="${d}"/>
+<path d="M150 50q2-24 30-22 22 2 30 22l12 18q6 14-10 18h-32q-30-2-30-36z" fill="${b}"/><path d="M212 62q12 4 11 14-2 10-13 10-6-12 2-24z" fill="#ffc2c2"/>
+<circle cx="187" cy="52" r="5.500" fill="#2b2140"/><circle cx="189" cy="50" r="1.800" fill="#fff"/><circle cx="179" cy="68" r="7" fill="#ffb3bf"/><path d="M200 76q5 4 11 1" fill="none" stroke="#2b2140" stroke-width="3" stroke-linecap="round"/><path d="M186 85h18l-7 22z" fill="${d}"/></g>
+<path d="M132 92q20 18 50 6l2 16q-30 14-56-4z" fill="${s}"/><path class="tail" d="M136 104l-26 34 20 6 20-32z" fill="${s2}"/></svg>`; };
+
+const scooter = `<svg viewBox="0 0 160 120" aria-hidden="true"><rect x="4" y="14" width="52" height="46" rx="6" fill="#e0314b"/><path d="M4 30h52" stroke="#fff" stroke-width="7"/><path d="M14 62h66l14 22h22L104 34h-12" fill="none" stroke="#2b2140" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 66h62l16 24H18q-12-10-4-24z" fill="#fff"/><circle cx="34" cy="98" r="17" fill="#2b2140"/><circle cx="34" cy="98" r="7" fill="#fff"/><circle cx="124" cy="98" r="17" fill="#2b2140"/><circle cx="124" cy="98" r="7" fill="#fff"/><path d="M96 34l14 3" stroke="#2b2140" stroke-width="9" stroke-linecap="round"/></svg>`;
+return { house, tree, item, basket, goat, scooter, svg: t => `<svg viewBox="0 0 100 100" aria-hidden="true">${item(t)}</svg>` };
+})();
