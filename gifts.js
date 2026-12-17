@@ -88,7 +88,7 @@ const GIFTS = [
     theme: "bricks",
     hint: "Whatever you do, don't step on it.",
     gift: "Lego",
-    note: "Merry Christmas to the goat. We're building it together.",
+    note: "Merry Christmas to the GOAT! Make sure to leave out a Cava bowl for Santa (basmati rice, chicken, feta and tzatziki, with all the veggies!). They say he really likes Cava.",
     countdown: ["Merry Christmas", "Goat", "It's time"],
     big: true,
     squirrel: "red",
