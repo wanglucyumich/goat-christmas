@@ -25,13 +25,18 @@ button *{pointer-events:none}
 /* ---------- the front door ---------- */
 html.locked{overflow:hidden}.locked body>:not(#front){visibility:hidden}
 #front{--bg:#a52f68;--fg:#fff;background:linear-gradient(#a52f68,#cc4876 48%,#ffb08f 86%);overflow:hidden}
-#front-form{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(30rem,calc(100vw - 2rem));margin:max(9vh,2.5rem) auto 0;position:relative;z-index:1}
-#front h1{font:400 clamp(3.2rem,12vw,6.5rem)/.92 var(--display);text-wrap:balance}
+#front-form{display:flex;flex-direction:column;align-items:center;text-align:center;width:min(30rem,calc(100vw - 2rem));flex:none;margin:max(7vh,1.5rem) auto 0;position:relative;z-index:1}
+#front h1{font:400 clamp(2.8rem,min(12vw,13vh),6.5rem)/.92 var(--display);text-wrap:balance}
 #front-note{margin-top:1rem;font-size:1.35rem;font-weight:600}
 #front #front-word{max-width:22rem}
-#front::after{content:"";position:fixed;left:-5vw;right:-5vw;bottom:0;height:17vh;background:var(--snow);border-radius:50% 50% 0 0/26px 26px 0 0}
-#front-goat{position:fixed;left:50%;translate:-50% 0;bottom:11vh;width:min(32vh,62vw);z-index:1}#front-goat svg{width:100%;overflow:visible}#front-goat .hop{animation:hop .5s}
-@media(max-height:560px){#front-goat{display:none}}
+#front::after{content:"";position:fixed;left:-5vw;right:-5vw;bottom:0;height:max(17vh,140px);background:var(--snow);border-radius:50% 50% 0 0/26px 26px 0 0}
+/* The goat takes whatever room is left between the button and the snow, so it can never reach the button. */
+#front[open]{display:flex;flex-direction:column;align-items:center}
+#front-goat{flex:1 1 0;min-height:0;width:100%;max-height:32vh;margin:auto 0 max(11vh,108px);padding-top:1.5rem;position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end}
+#front-goat svg{height:100%;width:auto;max-width:62vw;overflow:visible}#front-goat .hop{animation:hop .5s}
+@media(max-height:520px){#front-goat{visibility:hidden}}
+
+.song-bar{position:fixed;left:50%;translate:-50% 0;bottom:.9rem;z-index:2;width:min(400px,calc(100vw - 1.5rem));height:80px}.song-bar iframe{border:0;border-radius:14px}#gate-form{margin-bottom:110px}
 
 /* ---------- the walk ---------- */
 #story{height:620vh;position:relative}

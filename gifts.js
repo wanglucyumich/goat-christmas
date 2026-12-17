@@ -50,6 +50,10 @@ const SITE_PASSCODE = "goblue!"; // typed once to get into the site. "" turns it
 const NAME = "Rachel";
 const FROM = "Chungus";
 
+// What plays on the passcode pages: the front page and each door. Spotify links only. "" turns it off.
+const PASSCODE_SONG = "https://open.spotify.com/track/003vvx7Niy0yvhvHt4a68B"; // Mr. Brightside by The Killers
+const PASSCODE_SONG_START = 5;
+
 // What plays when she knocks on a house that isn't open yet. Spotify links only. "" turns it off.
 const LOCKED_SONG = "https://open.spotify.com/track/2drEUEg0TYQR6dDEHkpuPE"; // Patience by Tame Impala
 const LOCKED_SONG_START = 57;
@@ -141,7 +145,7 @@ const GIFTS = [
     theme: "noodles",
     hint: "Get your chopsticks ready.",
     gift: "Buldak",
-    note: "Not because it's spicy. Because it's delicious. There's no better noodle.",
+    note: "Not because it's spicy. Because it's delicious. Nothing is better than Buldak!",
     countdown: ["It's saucy", "It's slurpy", "It's one of your favorites"],
     squirrel: "california",
     fact: "They heat up their own tails and wave them at rattlesnakes to scare them off. Do not mess with a California squirrel.",
@@ -183,7 +187,7 @@ const GIFTS = [
     theme: "takeout",
     hint: "You won't have to cook.",
     gift: "A Grubhub gift card",
-    note: "Starting the year off with some cooks, maybe? Go try all the other spots around Wammy.",
+    note: "Starting the year off with some Cooks, maybe? Go try all the other spots around Wammy.",
     countdown: ["New year", "New spots", "Hungry goat"],
     link: "",
     linkText: "Use your gift card",

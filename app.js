@@ -24,7 +24,7 @@ const again = (el, cls) => { el.classList.remove(cls); void el.getBoundingClient
 document.querySelectorAll(".sound").forEach(b => b.onclick = () => {
   const on = Sound.toggle();
   document.querySelectorAll(".sound").forEach(x => { x.textContent = on ? "Sound on" : "Sound off"; x.setAttribute("aria-pressed", on); });
-  jukebox.mute(!on); basketBar.mute(!on); streetBar.mute(!on);
+  jukebox.mute(!on); basketBar.mute(!on); streetBar.mute(!on); gateBar.mute(!on);
 });
 
 const plainWord = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -228,7 +228,7 @@ function askPasscode(g, b) {
   $("#gate-number").textContent = toDate(g.date).getDate();
   gate.style.setProperty("--d", $(".door", b).style.getPropertyValue("--d"));
   $("#gate-note").textContent = preview ? `Preview: it's \u201C${g.passcode}\u201D` : `${FROM} has today's secret word.`;
-  gate.showModal(); word.focus();
+  gate.showModal(); word.focus(); gateBar.load(PASSCODE_SONG, PASSCODE_SONG_START, true);
 }
 $("#gate-form").onsubmit = e => {
   e.preventDefault(); const [g, b] = knocking;
@@ -423,6 +423,19 @@ function spotifyBar(frame, { active, loop }) {
 const basketBar = spotifyBar($("#basket-frame"), { active: () => basket.open, loop: true });
 function basketMusic(link, from) { $("#basket-player").hidden = !basketBar.load(link, from, true); }
 basket.addEventListener("close", () => basketBar.stop());
+
+// The passcode pages play Mr. Brightside.
+const gateBar = spotifyBar($("#gate-frame"), { active: () => gate.open, loop: true });
+gate.addEventListener("close", () => gateBar.stop());
+if (!inside) {
+  const frontBar = spotifyBar($("#front-frame"), { active: () => front.open, loop: true });
+  const start = () => frontBar.load(PASSCODE_SONG, PASSCODE_SONG_START, true);
+  start();
+  // Browsers stay silent until the first tap or key, so ask again then.
+  let asked = 0; const nudge = () => { if (Date.now() - asked > 1200) { asked = Date.now(); start(); } };
+  ["pointerdown", "keydown"].forEach(t => front.addEventListener(t, nudge));
+  front.addEventListener("close", () => { if (inside) frontBar.stop(); });
+}
 
 // Knock too early and the street plays Patience.
 const streetBox = $("#street-player"), streetBar = spotifyBar($("#street-frame"), { active: () => !room.open && !basket.open && !gate.open, loop: false });
