@@ -74,7 +74,7 @@ function draw() {
 }
 const go = y => scrollTo({ top: y, behavior: calm ? "auto" : "smooth" });
 $("#start").onclick = () => { Sound.ready(); go(story.offsetTop + (story.offsetHeight - innerHeight) / (N - 1)); };
-$("#arrive").onclick = () => { Sound.ready(); go(street.offsetTop); };
+$("#skip").onclick = $("#arrive").onclick = () => { Sound.ready(); go(street.offsetTop); };
 addEventListener("scroll", read, { passive: true }); addEventListener("resize", read);
 // Once she has opened a door, start her at the street. The walk is still there above it.
 if (opened.size) { history.scrollRestoration = "manual"; scrollTo({ top: street.offsetTop, behavior: "instant" }); }
