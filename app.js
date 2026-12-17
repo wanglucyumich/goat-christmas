@@ -134,8 +134,13 @@ const spotify = () => spotifyApi ||= new Promise((ok, no) => {
 });
 // Jump to the best line. Only whole songs have one: a logged-out preview is about 30 seconds, so it plays as it comes.
 const jumpTo = (c, d, start) => { if (start && d.duration > 45000 && d.position < start * 1000 - 1500) { c.seek(start); return true; } return false; };
-// True when a song or preview has run out, rather than been paused partway.
-const ranOut = d => d.isPaused && d.duration && (d.position === 0 || d.duration - d.position < 400);
+// Loops a song or preview. Spotify says the same "I'm at the end" more than once, so only answer the first.
+let lastLoop = 0;
+const loopAtEnd = (c, d) => {
+  if (!d.duration || d.position < d.duration - 150) return false;
+  if (Date.now() - lastLoop > 1500) { lastLoop = Date.now(); c.restart(); }
+  return true;
+};
 
 const jukebox = (() => {
   let player, loaded = false, wanted = null, start = 0, set = false, playing = false, backup = 0, fallback = null, watch = 0, sawAd = false;
@@ -172,13 +177,13 @@ const jukebox = (() => {
   let sp, spReady = false, spAsked = false, spWanted = null, spStart = 0, jumped = false;
   function spFetch() {
     if (spAsked) return; spAsked = true;
-    spotify().then(api => api.createController($("#sp-frame"), { uri: spWanted, width: "100%", height: 152 }, c => {
+    spotify().then(api => api.createController($("#sp-frame"), { uri: spWanted, width: "100%", height: 80 }, c => {
       sp = c;
       c.addListener("ready", () => { spReady = true; if (fallback && spWanted && Sound.isOn()) c.play(); });
       c.addListener("playback_update", e => {
         if (!spWanted) return; const d = e.data;
         // Go round again when a song or preview runs out. A pause in the middle is hers, so leave that alone.
-        if (playing && fallback && Sound.isOn() && ranOut(d)) { jumped = false; c.restart ? c.restart() : c.play(); return; }
+        if (playing && fallback && Sound.isOn() && loopAtEnd(c, d)) { jumped = false; return; }
         if (!d.isPaused && !jumped && d.duration) jumped = jumpTo(c, d, spStart) || d.position > 0;
         if (!d.isPaused && d.position > 0) { playing = true; clearTimeout(backup); if (fallback) Sound.stop(); else c.pause(); }
       });
@@ -300,7 +305,8 @@ function reveal(g, seen) {
   if (g.photo) add("img", { src: g.photo, alt: "" });
   add("p", { className: "note", textContent: g.note });
   if (g.link) add("a", { className: "plain", href: g.link, target: "_blank", rel: "noopener", textContent: g.linkText || "Open your gift" });
-  add("p", { className: "playing", innerHTML: bars }).append(`Playing: ${g.song ? g.songName || "your song" : track.name}`);
+  // Spotify's own bar already names the song.
+  if (!spotifyOf(g.song)) add("p", { className: "playing", innerHTML: bars }).append(`Playing: ${g.song ? g.songName || "your song" : track.name}`);
   const b = add("button", { type: "button", className: "pill", textContent: "Next" });
   b.onclick = () => showSquirrels(g, seen);
   room.scrollTop = 0; h.focus({ preventScroll: true });
@@ -391,11 +397,11 @@ function basketMusic(link, from) {
   if (bp) { if (uri === bpUri) start(); else { bpUri = uri; bp.loadUri(uri); } return; }
   if (bpUri) { bpUri = uri; return; }
   bpUri = uri;
-  spotify().then(api => api.createController($("#basket-frame"), { uri: bpUri, width: "100%", height: 152 }, c => {
+  spotify().then(api => api.createController($("#basket-frame"), { uri: bpUri, width: "100%", height: 80 }, c => {
     bp = c; c.addListener("ready", start);
     c.addListener("playback_update", e => {
       const d = e.data; if (!basket.open) { if (!d.isPaused) c.pause(); return; }
-      if (bpGoing && Sound.isOn() && ranOut(d)) { bpGoing = bpJumped = false; c.restart ? c.restart() : c.play(); }
+      if (bpGoing && Sound.isOn() && loopAtEnd(c, d)) bpJumped = false;
       else if (!d.isPaused) { if (!bpJumped && d.duration) bpJumped = jumpTo(c, d, bpStart) || d.position > 0; if (d.position > 0) bpGoing = true; }
     });
   })).catch(() => { bpUri = null; box.hidden = true; });
