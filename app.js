@@ -3,6 +3,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Add ?preview to the address to open every door without saving anything.
 const preview = new URLSearchParams(location.search).has("preview");
+// Add &music=own to hear the version with no music player.
+const ownMusic = (new URLSearchParams(location.search).get("music") || MUSIC) === "own";
 const KEY = "rachel-street-opened";
 let opened = new Set();
 if (!preview) try { opened = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch {}
@@ -194,7 +196,7 @@ const jukebox = (() => {
   return {
     // Get the song ready while she plays the game, so it can start right on the reveal.
     cue(g) {
-      const track = spotifyOf(g.song), id = track ? null : idOf(g.song);
+      const track = ownMusic ? null : spotifyOf(g.song), id = track || ownMusic ? null : idOf(g.song);
       playing = set = jumped = sawAd = false; fallback = null; start = spStart = g.songStart || 0;
       wanted = id || null; spWanted = track ? `spotify:track:${track}` : null; kind(track ? "sp" : "yt");
       if (track) { if (sp) { spReady = false; sp.loadUri(spWanted); } else spFetch(); }
@@ -280,7 +282,6 @@ function buildUp(g) {
 }
 
 // Card two: the present, with its own track.
-const bars = `<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
 function reveal(g, seen) {
   // Only counts once she has actually seen the present.
   if (!seen) { opened.add(g.date); save(); refresh(); }
@@ -306,8 +307,6 @@ function reveal(g, seen) {
   if (g.photo) add("img", { src: g.photo, alt: "" });
   add("p", { className: "note", textContent: g.note });
   if (g.link) add("a", { className: "plain", href: g.link, target: "_blank", rel: "noopener", textContent: g.linkText || "Open your gift" });
-  // Spotify's own bar already names the song.
-  if (!spotifyOf(g.song)) add("p", { className: "playing", innerHTML: bars }).append(`Playing: ${g.song ? g.songName || "your song" : track.name}`);
   const b = add("button", { type: "button", className: "pill", textContent: "Next" });
   b.onclick = () => showSquirrels(g, seen);
   room.scrollTop = 0; h.focus({ preventScroll: true });
@@ -395,7 +394,7 @@ function spotifyBar(frame, { active, loop }) {
   const go = () => { if (want && active() && Sound.isOn()) c.play(); };
   return {
     load(link, from, playNow) {
-      const id = spotifyOf(link); if (!id) return false;
+      const id = !ownMusic && spotifyOf(link); if (!id) return false;
       const next = `spotify:track:${id}`, same = next === uri;
       if (playNow) want = true;
       if (same && going && playNow) return true; // already on: let it carry on
@@ -421,8 +420,11 @@ function spotifyBar(frame, { active, loop }) {
   };
 }
 const basketBar = spotifyBar($("#basket-frame"), { active: () => basket.open, loop: true });
-function basketMusic(link, from) { $("#basket-player").hidden = !basketBar.load(link, from, true); }
-basket.addEventListener("close", () => basketBar.stop());
+function basketMusic(link, from) {
+  $("#basket-player").hidden = !basketBar.load(link, from, true);
+  if (ownMusic) Sound.play(inBasket().length === gifts.length ? "stars" : "present", .6);
+}
+basket.addEventListener("close", () => { basketBar.stop(); if (ownMusic) Sound.hush(); });
 
 // Each door's passcode page plays Mr. Brightside.
 const gateBar = spotifyBar($("#gate-frame"), { active: () => gate.open, loop: true });
