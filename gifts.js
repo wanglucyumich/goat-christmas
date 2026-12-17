@@ -104,7 +104,7 @@ const GIFTS = [
     theme: "chicken",
     hint: "Be home for this one. Listen for the doorbell.",
     gift: "Fluffies",
-    note: "Remember when you tried Fluffies but had no taste? Let's hope you got your taste back, and try again! It's coming to your door today. Yassss Fluffies!",
+    note: "Remember when you tried Fluffies but had no taste? Let's hope you got your taste back, and try again! Yassss Fluffies!",
     countdown: ["It's hot", "It's crispy", "This time you'll taste it"],
     squirrel: "fox",
     fact: "This is the squirrel you see all over Ann Arbor (yay, Go Blue!). They can sort their nuts by type, like folders on a computer, and they bury thousands of them a year.",

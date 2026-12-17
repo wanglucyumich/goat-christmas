@@ -278,25 +278,25 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 #gift.squirrels.leaving>.prize{animation:popin .5s .3s cubic-bezier(.3,1.5,.5,1) both}@keyframes popin{from{transform:scale(0)}}
 .settling #rain{opacity:.28;transition:opacity .5s}
 .settling #dock{animation:up .6s .25s cubic-bezier(.3,1.2,.5,1) backwards}
-.by-spotify.settling #dock{bottom:158px!important}.by-spotify.settling #dock-basket{width:min(60vw,32vh,22rem)}
+.by-spotify.settling #dock{bottom:136px!important}.by-spotify.settling #dock-basket{width:min(60vw,32vh,22rem)}
 #room.bye{opacity:0;transition:opacity .3s!important}
 /* ---------- the record player ---------- */
 .platter{display:none}
-#basket-player.deck,#street-player.deck,.by-spotify #jukebox.deck{display:flex;align-items:center;gap:10px;width:min(430px,calc(100vw - 1.75rem));height:102px;padding:11px;border-radius:24px;background:#fff6e6;box-shadow:inset 0 0 0 3px #ffc7d6,0 0 0 4px #fff,0 8px 0 4px #e88aa4}
+#basket-player.deck,#street-player.deck,.by-spotify #jukebox.deck{display:flex;align-items:center;gap:8px;width:min(326px,calc(100vw - 1.75rem));height:92px;padding:6px 6px 6px 9px;border-radius:20px;background:#fff6e6;box-shadow:inset 0 0 0 2px #ffc7d6,0 0 0 3px #fff,0 5px 0 3px #e88aa4}
 #basket-player.deck[hidden]{display:none}
 .deck>div{flex:1;min-width:0}#street-player.deck>iframe,#basket-player.deck>iframe{flex:1 1 0;width:0;min-width:0}.by-spotify #jukebox.deck>#yt{display:none}
-#basket-player .platter,#street-player .platter,.by-spotify #jukebox .platter{display:block;position:relative;flex:none;width:96px;height:80px}
+#basket-player .platter,#street-player .platter,.by-spotify #jukebox .platter{display:block;position:relative;flex:none;width:72px;height:60px}
 .platter svg{width:100%;height:100%;overflow:visible}
 .by-spotify #jukebox.deck iframe,.deck iframe{display:block;width:100%;height:80px;border:0;border-radius:14px}
 .vinyl{transform-origin:40px 40px;animation:spin 2.4s linear infinite paused}
 .arm{transform-origin:86px 13px;transform:rotate(-24deg);transition:transform .7s cubic-bezier(.4,0,.2,1)}
-.platter b{position:absolute;left:4px;top:-12px;font:700 22px/1 Gabarito,sans-serif;color:#ffd873;opacity:0}.platter b+b{left:60px}
+.platter b{position:absolute;left:4px;top:-12px;font:700 18px/1 Gabarito,sans-serif;color:#ffd873;opacity:0}.platter b+b{left:46px}
 .spinning .vinyl{animation-play-state:running}.spinning .arm{transform:none}.spinning .platter b{animation:notes 2.6s infinite}.spinning .platter b+b{animation-delay:1.3s}
 @keyframes notes{0%{opacity:0;transform:translateY(8px) rotate(-12deg)}30%{opacity:1}100%{opacity:0;transform:translateY(-28px) rotate(14deg)}}
-#street-player.deck,.by-spotify #jukebox.deck{bottom:1.25rem}
+#street-player.deck,.by-spotify #jukebox.deck{bottom:.95rem}
 #basket-player.deck{margin:2rem auto .75rem}
 .by-spotify.has-video #gift{padding-bottom:150px!important}.by-spotify.has-video #dock{bottom:142px!important}
-.impatient #toast{bottom:calc(102px + 1.25rem + 18px)!important}
+.impatient #toast{bottom:calc(92px + .95rem + 16px)!important}
 /* passcode */
 #gate{--bg:#191f52;--fg:#fff}
 #gate[open]{animation:iris .45s cubic-bezier(.5,0,.2,1)}
@@ -429,22 +429,22 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}#snow{display:none}}
 
 /* ---------- fitting a present above the record player ----------
-   The picture gives way first, then the type, so the button always has room beneath it. */
+   The present is the star: it takes every bit of room that is left once the words and the button fit. */
 @media(min-height:540px){
-  .by-spotify.has-video #gift{height:100%;min-height:0;padding:clamp(1.5rem,6vh,4rem) 1.25rem calc(134px + clamp(22px,4.5vh,60px))!important}
+  .by-spotify.has-video #gift{height:100%;min-height:0;padding:clamp(1rem,3.5vh,3rem) 1.25rem calc(111px + clamp(22px,4vh,56px))!important}
   .by-spotify.has-video #gift>:not(.prize){flex:none}
-  .by-spotify.has-video #gift:not(.squirrels)>.prize{width:auto;height:min(54vw,30vh,24rem);flex:0 1 auto;min-height:56px}
+  .by-spotify.has-video #gift:not(.squirrels)>.prize{width:auto;height:min(78vw,46vh,34rem);flex:0 1 auto;min-height:56px}
   .by-spotify.has-video #gift:not(.squirrels)>.prize svg{height:100%;width:auto;margin:auto}
-  .by-spotify.has-video #gift>h2{font-size:clamp(2.1rem,min(10vw,11vh),7.5rem);margin-top:clamp(.5rem,2.2vh,1.4rem)}
-  .by-spotify.has-video #gift>.note{font-size:clamp(1.05rem,min(4.8vw,2.7vh),1.5rem);margin-top:clamp(.5rem,1.9vh,1.2rem)}
-  .by-spotify.has-video #gift>.pill{margin-top:clamp(.8rem,2.8vh,1.75rem)}
-  .by-spotify.has-video #gift .panel{padding:clamp(.7rem,2vh,1.5rem) clamp(1rem,4vw,3rem) clamp(.9rem,2.4vh,2rem)}
-  .by-spotify.has-video .star-squirrel{width:clamp(56px,17vh,12rem)}
-  .by-spotify.has-video #gift .pair img{height:clamp(52px,16vh,11rem)}
-  .by-spotify.has-video #gift .panel h2{font-size:clamp(1.35rem,min(6.4vw,5vh),3.2rem);margin-top:clamp(.2rem,1vh,.75rem)}
-  .by-spotify.has-video #gift .species{font-size:clamp(.98rem,2.2vh,1.3rem);margin-top:clamp(.3rem,1.1vh,.8rem)}
-  .by-spotify.has-video #gift .panel .note{font-size:clamp(.96rem,min(4.4vw,2.4vh),1.45rem);line-height:1.35;margin-top:clamp(.25rem,.8vh,.5rem)}
+  .by-spotify.has-video #gift>h2{font-size:clamp(2.3rem,min(11.5vw,13vh),9rem);margin-top:clamp(.5rem,2vh,1.4rem)}
+  .by-spotify.has-video #gift>.note{font-size:clamp(1.1rem,min(5vw,3.2vh),1.9rem);line-height:1.35;max-width:min(42rem,100%);margin-top:clamp(.5rem,1.8vh,1.2rem)}
+  .by-spotify.has-video #gift>.pill{margin-top:clamp(.8rem,2.6vh,1.75rem);font-size:clamp(1.1rem,2.6vh,1.5rem);padding:clamp(.5rem,1.4vh,.9rem) clamp(1.4rem,3.6vh,2.2rem)}
+  .by-spotify.has-video #gift .panel{max-width:min(46rem,100%);padding:clamp(.8rem,2.4vh,2rem) clamp(1rem,4vw,3.5rem) clamp(1rem,2.8vh,2.2rem)}
+  .by-spotify.has-video .star-squirrel{width:clamp(60px,21vh,15rem)}
+  .by-spotify.has-video #gift .pair img{height:clamp(56px,20vh,14rem)}
+  .by-spotify.has-video #gift .panel h2{font-size:clamp(1.4rem,min(7vw,6vh),3.8rem);margin-top:clamp(.2rem,1vh,.75rem)}
+  .by-spotify.has-video #gift .species{font-size:clamp(1rem,min(4.6vw,2.6vh),1.6rem);margin-top:clamp(.3rem,1.1vh,.8rem)}
+  .by-spotify.has-video #gift .panel .note{font-size:clamp(.98rem,min(4.6vw,2.8vh),1.65rem);line-height:1.35;margin-top:clamp(.25rem,.9vh,.6rem);max-width:38rem}
   .by-spotify.has-video #gift .panel .pill{margin-top:clamp(.6rem,2vh,1.4rem)}
 }
-@media(min-height:540px) and (max-width:700px){.by-spotify.has-video #gift.squirrels{padding-top:4.3rem!important}}
-@media(max-height:660px){.by-spotify.has-video #gift .pill{padding:.5rem 1.4rem;font-size:1.1rem}}
+@media(min-height:540px) and (max-width:700px){.by-spotify.has-video #gift{padding-top:3.2rem!important}.by-spotify.has-video #gift.squirrels{padding-top:4.3rem!important}}
+@media(max-height:660px){.by-spotify.has-video #gift .panel .pill{padding:.5rem 1.4rem;font-size:1.1rem}}
