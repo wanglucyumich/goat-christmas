@@ -5,6 +5,9 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const preview = new URLSearchParams(location.search).has("preview");
 // Add &music=own to hear the version with no music player.
 const ownMusic = (new URLSearchParams(location.search).get("music") || MUSIC) === "own";
+// Safari, and every browser on an iPhone or iPad, won't start a song she hasn't tapped. There, pressing play is
+// what opens the present. Add &tap to the preview to see that version in any browser.
+const mustTap = /^Apple/.test(navigator.vendor || "") || new URLSearchParams(location.search).has("tap");
 const KEY = "rachel-street-opened";
 let opened = new Set();
 if (!preview) try { opened = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch {}
@@ -193,18 +196,18 @@ const jukebox = (() => {
     document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api", onerror: () => { loaded = false; } }));
   }
   /* Spotify: same idea with its own player. Without a Spotify login it plays a short preview. */
-  let sp, spReady = false, spAsked = false, spWanted = null, spStart = 0, jumped = false;
+  let sp, spReady = false, spAsked = false, spWanted = null, spStart = 0, jumped = false, pressed = null;
   function spFetch() {
     if (spAsked) return; spAsked = true;
     spotify().then(api => api.createController($("#sp-frame"), { uri: spWanted, width: "100%", height: 80 }, c => {
       sp = c;
-      c.addListener("ready", () => { spReady = true; if (fallback && spWanted && Sound.isOn()) c.play(); });
+      c.addListener("ready", () => { spReady = true; if (fallback && spWanted && Sound.isOn() && !pressed) c.play(); });
       c.addListener("playback_update", e => {
         spin($("#jukebox"), e.data); if (!spWanted) return; const d = e.data;
         // Go round again when a song or preview runs out. A pause in the middle is hers, so leave that alone.
         if (playing && fallback && Sound.isOn() && loopAtEnd(c, d)) { jumped = false; return; }
         if (!d.isPaused && !jumped && d.duration) jumped = jumpTo(c, d, spStart) || d.position > 0;
-        if (!d.isPaused && d.position > 0) { playing = true; clearTimeout(backup); if (fallback) Sound.stop(); else c.pause(); }
+        if (!d.isPaused && d.position > 0) { playing = true; clearTimeout(backup); if (fallback) Sound.stop(); else c.pause(); if (pressed) pressed(); }
       });
     })).catch(() => { spAsked = false; });
   }
@@ -213,7 +216,7 @@ const jukebox = (() => {
     // Get the song ready while she plays the game, so it can start right on the reveal.
     cue(g) {
       const track = ownMusic ? null : spotifyOf(g.song), id = track || ownMusic ? null : idOf(g.song);
-      playing = set = jumped = sawAd = false; fallback = null; start = spStart = g.songStart || 0;
+      playing = set = jumped = sawAd = false; fallback = pressed = null; start = spStart = g.songStart || 0;
       wanted = id || null; spWanted = track ? `spotify:track:${track}` : null; kind(track ? "sp" : "yt");
       if (track) { if (sp) { spReady = false; sp.loadUri(spWanted); } else spFetch(); }
       if (id) { fetchPlayer(); load(); }
@@ -226,16 +229,25 @@ const jukebox = (() => {
       const check = () => busy() ? later(check, 200) : go();
       check();
     },
+    // True when the song needs her tap and is ready for it.
+    needsTap: () => !!(mustTap && spWanted && spReady && Sound.isOn()),
+    // Show the player and wait for her to press play on it.
+    ask(g, go) {
+      fallback = g.theme; room.classList.add("has-video", "ask");
+      pressed = () => { pressed = null; room.classList.add("tuned"); room.classList.remove("ask"); go(); };
+      return pressed;
+    },
+    isPlaying: () => playing,
     // Make room for the player before the present lands, so nothing moves when it appears.
     reserve() { if (wanted || spWanted) room.classList.add("has-video"); },
     play(g, delay) {
       fallback = g.theme;
       if (!wanted && !spWanted) return void Sound.play(g.theme, delay);
       room.classList.remove("ad"); room.classList.add("has-video", "tuned");
-      if (spWanted) { if (spReady && Sound.isOn()) sp.play(); } else if (player && player.ok && (set || !sawAd)) player.playVideo();
-      backup = setTimeout(useBackup, 4000);
+      if (spWanted) { if (spReady && Sound.isOn() && !playing) sp.play(); } else if (player && player.ok && (set || !sawAd)) player.playVideo();
+      clearTimeout(backup); if (!playing) backup = setTimeout(useBackup, mustTap && spWanted ? 500 : 4000);
     },
-    stop() { clearTimeout(backup); clearInterval(watch); if (spWanted && sp) sp.pause(); fallback = null; wanted = null; spWanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
+    stop() { clearTimeout(backup); clearInterval(watch); if (spWanted && sp) sp.pause(); fallback = pressed = null; wanted = null; spWanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
     mute(m) { if (spWanted && sp && fallback) m ? sp.pause() : sp.play(); if (player && player.ok) m ? player.mute() : player.unMute(); },
   };
 })();
@@ -297,7 +309,15 @@ function buildUp(g) {
   lines.forEach((l, i) => later(() => { paint(i); el.textContent = l; el.dataset.turn = i % 3; again(el, "slam"); Sound.beat(i); }, i * step));
   const roll = lines.length * step;
   later(() => { paint(lines.length); el.textContent = g.big ? "Here it comes" : "It\u2019s\u2026"; again(el, "slam"); Sound.drum(1.15); later(() => el.classList.add("shiver"), 350); }, roll);
-  later(() => reveal(g, false), roll + 1200);
+  later(() => jukebox.needsTap() ? pressPlay(g, paint, lines.length + 1) : reveal(g, false), roll + 1200);
+}
+
+// Where the browser wants a tap before it plays a song, that tap opens the present.
+function pressPlay(g, paint, i) {
+  paint(i);
+  play.innerHTML = `<div class="press"><p class="flash slam" id="room-title">Press play</p><p class="press-note">Your present is waiting for its song</p><svg class="press-arrow" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 6v54M8 40l22 22 22-22" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div><button type="button" class="plain press-skip">Open it without the song</button>`;
+  const go = jukebox.ask(g, () => { clearTimers(); reveal(g, false); });
+  $(".press-skip", play).onclick = () => go();
 }
 
 // Photos that fall with the confetti, as polaroids, in a new order each visit. They keep to the sides on a wide
@@ -363,7 +383,7 @@ function reveal(g, seen) {
   if (!g.big) { later(() => { Sound.crash(); jukebox.play(g, .02); }, show.later || 350); later(() => burst(.2, .4, 40), 1000); later(() => burst(.8, .4, 40), 1250); return; }
   // Christmas Day and January 2 keep going.
   const final = g === last;
-  Sound.fanfare(); later(() => jukebox.play(g, .05), 1900);
+  if (jukebox.isPlaying()) jukebox.play(g, .05); else { Sound.fanfare(); later(() => jukebox.play(g, .05), 1900); }
   for (let i = 0; i < (final ? 24 : 14); i++) later(() => burst(.08 + Math.random() * .84, .1 + Math.random() * .45, final ? 60 : 45, final || i % 2 === 0), 400 + i * 480);
 }
 

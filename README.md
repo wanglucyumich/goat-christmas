@@ -14,6 +14,10 @@ The whole site has a passcode, `SITE_PASSCODE`, and so does each door. All of th
 
 Add `?preview` to the end of the site's address. Every door opens and nothing is saved.
 
+## Safari and iPhones
+
+Those browsers only start a song after a tap, so the page asks her to press play and opens the present when she does. Add `?preview&tap` to see it in any browser.
+
 ## Good to know
 
 - Doors unlock at midnight on the visitor's own device, or at a door's own `time`.
