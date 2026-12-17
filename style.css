@@ -29,10 +29,10 @@ html.locked{overflow:hidden}.locked body>:not(#front){visibility:hidden}
 #front h1{font:400 clamp(2.8rem,min(12vw,13vh),6.5rem)/.92 var(--display);text-wrap:balance}
 #front-note{margin-top:1rem;font-size:1.35rem;font-weight:600}
 #front #front-word{max-width:22rem}
-#front::after{content:"";position:fixed;left:-5vw;right:-5vw;bottom:0;height:max(17vh,140px);background:var(--snow);border-radius:50% 50% 0 0/26px 26px 0 0}
+#front::after{content:"";position:fixed;left:-5vw;right:-5vw;bottom:0;height:17vh;background:var(--snow);border-radius:50% 50% 0 0/26px 26px 0 0}
 /* The goat takes whatever room is left between the button and the snow, so it can never reach the button. */
 #front[open]{display:flex;flex-direction:column;align-items:center}
-#front-goat{flex:1 1 0;min-height:0;width:100%;max-height:32vh;margin:auto 0 max(11vh,108px);padding-top:1.5rem;position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end}
+#front-goat{flex:1 1 0;min-height:0;width:100%;max-height:32vh;margin:auto 0 11vh;padding-top:1.5rem;position:relative;z-index:1;display:flex;justify-content:center;align-items:flex-end}
 #front-goat svg{height:100%;width:auto;max-width:62vw;overflow:visible}#front-goat .hop{animation:hop .5s}
 @media(max-height:520px){#front-goat{visibility:hidden}}
 

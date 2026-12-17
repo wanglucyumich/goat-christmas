@@ -424,18 +424,9 @@ const basketBar = spotifyBar($("#basket-frame"), { active: () => basket.open, lo
 function basketMusic(link, from) { $("#basket-player").hidden = !basketBar.load(link, from, true); }
 basket.addEventListener("close", () => basketBar.stop());
 
-// The passcode pages play Mr. Brightside.
+// Each door's passcode page plays Mr. Brightside.
 const gateBar = spotifyBar($("#gate-frame"), { active: () => gate.open, loop: true });
 gate.addEventListener("close", () => gateBar.stop());
-if (!inside) {
-  const frontBar = spotifyBar($("#front-frame"), { active: () => front.open, loop: true });
-  const start = () => frontBar.load(PASSCODE_SONG, PASSCODE_SONG_START, true);
-  start();
-  // Browsers stay silent until the first tap or key, so ask again then.
-  let asked = 0; const nudge = () => { if (Date.now() - asked > 1200) { asked = Date.now(); start(); } };
-  ["pointerdown", "keydown"].forEach(t => front.addEventListener(t, nudge));
-  front.addEventListener("close", () => { if (inside) frontBar.stop(); });
-}
 
 // Knock too early and the street plays Patience.
 const streetBox = $("#street-player"), streetBar = spotifyBar($("#street-frame"), { active: () => !room.open && !basket.open && !gate.open, loop: false });
