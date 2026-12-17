@@ -108,7 +108,7 @@ html.locked{overflow:hidden}.locked body>:not(#front){visibility:hidden}
 .open .lit{filter:drop-shadow(0 0 7px #ffd873)}
 .doorway{position:absolute;left:33%;top:57.7%;width:34%;height:38.5%;perspective:420px;container-type:inline-size;border-radius:14% 14% 0 0/10% 10% 0 0;background:#2c377f}
 .open .doorway{background:var(--lamp)}
-.doorway>svg{position:absolute;inset:18% 10%;width:80%;height:72%}
+.inside>svg{position:absolute;inset:18% 10%;width:80%;height:72%}
 .door{position:absolute;inset:0;background:var(--d);border:solid #fff;border-width:5cqw 5cqw 0;border-radius:inherit;transform-origin:0 50%;transition:transform .8s cubic-bezier(.4,0,.2,1),color 0s .35s;display:grid;place-items:center;font:400 52cqw/1 var(--display);color:#fff;padding-bottom:18%}
 .door::after{content:"";position:absolute;right:9%;top:62%;width:11%;aspect-ratio:1;border-radius:50%;background:var(--lamp)}
 .open .door{transform:rotateY(-112deg);color:transparent}

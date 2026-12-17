@@ -75,7 +75,7 @@ function build() {
 function house(g, i) {
   const h = Art.house(i, g === last), b = document.createElement("button");
   b.type = "button"; b.className = "house" + (g === last ? " finale" : ""); b.dataset.date = g.date;
-  b.innerHTML = `${h.svg}<span class="doorway">${Art.svg(g.theme)}<span class="door" style="--d:${h.look.door}">${toDate(g.date).getDate()}</span></span>`;
+  b.innerHTML = `${h.svg}<span class="doorway"><span class="inside"></span><span class="door" style="--d:${h.look.door}">${toDate(g.date).getDate()}</span></span>`;
   b.onclick = () => visit(g, b);
   return b;
 }
@@ -83,6 +83,9 @@ function refresh() {
   gifts.forEach(g => {
     const b = $(`[data-date="${g.date}"]`), ready = unlocked(g), isOpen = opened.has(g.date);
     b.classList.toggle("open", isOpen);
+    // A wrapped mystery until she has seen the reveal, so an opening door never gives it away.
+    const peek = isOpen ? g.theme : "mystery", spot = $(".inside", b);
+    if (spot.dataset.shows !== peek) { spot.dataset.shows = peek; spot.innerHTML = Art.svg(peek); }
     b.classList.toggle("today", ready && !isOpen && !preview);
     $(".door", b).classList.toggle("ready-tilt", ready && !isOpen);
     b.setAttribute("aria-label", `${nice(g)}. ${isOpen ? g.gift + ". Look again" : ready ? "Ready to open" : "Locked. Knock for a hint"}`);
