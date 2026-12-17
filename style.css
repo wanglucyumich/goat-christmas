@@ -17,8 +17,10 @@ button *{pointer-events:none}
 #sound{position:fixed;top:1rem;right:1rem}
 #room .sound{position:fixed;top:1.2rem;left:1rem;z-index:8}
 #skip{position:absolute;top:1rem;left:1rem}
-#toast{position:fixed;left:50%;bottom:1.5rem;translate:-50% 0;z-index:10;width:max-content;max-width:min(34rem,calc(100vw - 2rem));padding:.8rem 1.4rem;border-radius:18px;background:var(--ink);font-weight:600;text-align:center;text-wrap:balance;opacity:0;transform:translateY(14px);transition:.25s;pointer-events:none}
+#toast{position:fixed;left:50%;bottom:1.5rem;translate:-50% 0;z-index:22;width:max-content;max-width:min(34rem,calc(100vw - 2rem));padding:.8rem 1.4rem;border-radius:18px;background:var(--ink);font-weight:600;text-align:center;text-wrap:balance;opacity:0;transform:translateY(14px);transition:.25s;pointer-events:none}
 #toast.show{opacity:1;transform:none}
+#street-player{position:fixed;left:50%;translate:-50% 0;bottom:1rem;z-index:21;width:min(400px,calc(100vw - 1.5rem));height:80px;opacity:0;pointer-events:none;transform:translateY(30px);transition:.35s}#street-player iframe{border:0;border-radius:14px}
+.impatient #street-player{opacity:1;pointer-events:auto;transform:none}.impatient #toast{bottom:calc(80px + 1.8rem)}
 
 /* ---------- the front door ---------- */
 html.locked{overflow:hidden}.locked body>:not(#front){visibility:hidden}
@@ -263,6 +265,8 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 /* Spotify's bar is shorter than the TV, so it needs less room */
 @media(max-width:1100px){.by-spotify #jukebox{bottom:.9rem;width:min(400px,calc(100vw - 1.5rem))}.by-spotify.has-video #gift{padding-bottom:115px}.by-spotify.has-video #dock{bottom:112px}
   .by-spotify.has-video .prize{width:min(54vw,27vh)}.by-spotify.has-video .star-squirrel{width:18vh}.by-spotify.has-video #gift .pair img{height:17vh}}
+/* shorter laptop screens */
+@media(min-width:1101px) and (max-height:860px){.by-spotify.has-video #gift{padding-top:2rem}.by-spotify .star-squirrel{width:19vh}.by-spotify #gift .pair img{height:17vh}.by-spotify #gift .panel{padding:1rem 2.5rem 1.2rem}.by-spotify #gift .panel h2{font-size:2.5rem;margin-top:.4rem}.by-spotify #gift .panel .note{font-size:1.2rem}.by-spotify #gift .panel .pill{margin-top:.9rem}.by-spotify.has-video .prize{width:min(50vw,26vh)}.by-spotify #gift h2{margin-top:.9rem}}
 /* passcode */
 #gate{--bg:#191f52;--fg:#fff}
 #gate[open]{animation:iris .45s cubic-bezier(.5,0,.2,1)}

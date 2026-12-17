@@ -50,6 +50,10 @@ const SITE_PASSCODE = "goblue!"; // typed once to get into the site. "" turns it
 const NAME = "Rachel";
 const FROM = "Chungus";
 
+// What plays when she knocks on a house that isn't open yet. Spotify links only. "" turns it off.
+const LOCKED_SONG = "https://open.spotify.com/track/2drEUEg0TYQR6dDEHkpuPE"; // Patience by Tame Impala
+const LOCKED_SONG_START = 57;
+
 // What plays on the basket page: one song while it fills up, another once it's full. Spotify links only.
 const BASKET_SONG = "https://open.spotify.com/track/2drEUEg0TYQR6dDEHkpuPE"; // Patience by Tame Impala
 const BASKET_SONG_START = 57;
@@ -88,7 +92,7 @@ const GIFTS = [
   },
   {
     date: "2026-12-26",
-    passcode: "fried chicken",
+    passcode: "nogrilledchicken",
     song: "https://open.spotify.com/track/3xClevycpBON8bkyxFbAna",
     songName: "Taste Back by Harry Styles",
     songStart: 65,

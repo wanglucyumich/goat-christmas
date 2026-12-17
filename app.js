@@ -24,7 +24,7 @@ const again = (el, cls) => { el.classList.remove(cls); void el.getBoundingClient
 document.querySelectorAll(".sound").forEach(b => b.onclick = () => {
   const on = Sound.toggle();
   document.querySelectorAll(".sound").forEach(x => { x.textContent = on ? "Sound on" : "Sound off"; x.setAttribute("aria-pressed", on); });
-  jukebox.mute(!on);
+  jukebox.mute(!on); basketBar.mute(!on); streetBar.mute(!on);
 });
 
 const plainWord = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -110,11 +110,12 @@ function visit(g, b) {
   if (busy) return;
   Sound.ready(); Sound.knock();
   if (!unlocked(g)) {
-    again(b, "knock");
+    again(b, "knock"); bePatient();
     const d = daysUntil(g), when = d === 1 ? "Opens tomorrow." : `Opens ${nice(g)}.`;
     toast(g.hint ? `A voice inside says: “${g.hint}” ${when}` : `Nobody's home yet. ${when}`);
     return;
   }
+  streetBar.stop();
   if (opened.has(g.date)) return enter(g, b, true);
   if (g.passcode) return askPasscode(g, b);
   openDoor(g, b);
@@ -385,28 +386,50 @@ function openBasket() {
     b.onclick = () => { basket.close(); enter(g, $(`[data-date="${g.date}"]`), true); };
     li.append(b); ul.append(li);
   });
-  basket.showModal(); Sound.ready(); full ? Sound.full() : Sound.note(got.length);
+  streetBar.stop(); basket.showModal(); Sound.ready(); full ? Sound.full() : Sound.note(got.length);
   full ? basketMusic(FULL_BASKET_SONG, FULL_BASKET_SONG_START) : basketMusic(BASKET_SONG, BASKET_SONG_START);
 }
-let bp, bpUri = null, bpGoing = false, bpStart = 0, bpJumped = false;
-function basketMusic(link, from) {
-  bpStart = from || 0; bpJumped = false;
-  const id = spotifyOf(link), box = $("#basket-player"); box.hidden = !id; if (!id) return;
-  const uri = `spotify:track:${id}`, start = () => { if (basket.open && Sound.isOn()) bp.play(); };
-  bpGoing = false;
-  if (bp) { if (uri === bpUri) start(); else { bpUri = uri; bp.loadUri(uri); } return; }
-  if (bpUri) { bpUri = uri; return; }
-  bpUri = uri;
-  spotify().then(api => api.createController($("#basket-frame"), { uri: bpUri, width: "100%", height: 80 }, c => {
-    bp = c; c.addListener("ready", start);
-    c.addListener("playback_update", e => {
-      const d = e.data; if (!basket.open) { if (!d.isPaused) c.pause(); return; }
-      if (bpGoing && Sound.isOn() && loopAtEnd(c, d)) bpJumped = false;
-      else if (!d.isPaused) { if (!bpJumped && d.duration) bpJumped = jumpTo(c, d, bpStart) || d.position > 0; if (d.position > 0) bpGoing = true; }
-    });
-  })).catch(() => { bpUri = null; box.hidden = true; });
+/* A Spotify bar outside the houses: one on the basket page, one on the street. */
+function spotifyBar(frame, { active, loop }) {
+  let c, uri = null, start = 0, jumped = false, going = false, want = false, ever = false, idle = 0;
+  const go = () => { if (want && active() && Sound.isOn()) c.play(); };
+  return {
+    load(link, from, playNow) {
+      const id = spotifyOf(link); if (!id) return false;
+      const next = `spotify:track:${id}`, same = next === uri;
+      if (playNow) want = true;
+      if (same && going && playNow) return true; // already on: let it carry on
+      start = from || 0; jumped = going = false;
+      if (c) { if (same) { if (playNow && active() && Sound.isOn()) ever ? c.restart() : c.play(); } else { uri = next; c.loadUri(uri); } return true; }
+      if (uri) { uri = next; return true; }
+      uri = next;
+      spotify().then(api => api.createController(frame, { uri, width: "100%", height: 80 }, made => {
+        c = made; c.addListener("ready", go);
+        c.addListener("playback_update", e => {
+          const d = e.data;
+          if (!want || !active()) { if (!d.isPaused && d.position < d.duration - 150) c.pause(); return; }
+          if (going && d.duration && d.position >= d.duration - 150) { if (loop) { if (Sound.isOn()) { loopAtEnd(c, d); jumped = false; } } else this.stop(); return; }
+          clearTimeout(idle);
+          if (!d.isPaused) { if (!jumped && d.duration) jumped = jumpTo(c, d, start) || d.position > 0; if (d.position > 0) going = ever = true; }
+          else if (going && !loop) idle = setTimeout(() => this.stop(), 1500); // she paused it, so put the bar away
+        });
+      })).catch(() => { uri = null; });
+      return true;
+    },
+    stop() { if (c && going) c.pause(); want = going = false; if (this.onStop) this.onStop(); },
+    mute(m) { if (c && want && active()) m ? c.pause() : c.play(); },
+  };
 }
-basket.addEventListener("close", () => { if (bp) bp.pause(); });
+const basketBar = spotifyBar($("#basket-frame"), { active: () => basket.open, loop: true });
+function basketMusic(link, from) { $("#basket-player").hidden = !basketBar.load(link, from, true); }
+basket.addEventListener("close", () => basketBar.stop());
+
+// Knock too early and the street plays Patience.
+const streetBox = $("#street-player"), streetBar = spotifyBar($("#street-frame"), { active: () => !room.open && !basket.open && !gate.open, loop: false });
+streetBar.onStop = () => document.body.classList.remove("impatient");
+const bePatient = () => { if (streetBar.load(LOCKED_SONG, LOCKED_SONG_START, true)) document.body.classList.add("impatient"); };
+// Fetch it ahead of time so it starts on the first knock.
+if (gifts.some(g => !unlocked(g))) setTimeout(() => streetBar.load(LOCKED_SONG, LOCKED_SONG_START, false), 1500);
 $("#open-basket").onclick = openBasket;
 
 /* ---------- confetti and fireworks ---------- */
