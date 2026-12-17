@@ -188,7 +188,7 @@ const GIFTS = [
     theme: "takeout",
     hint: "You won't have to cook.",
     gift: "A Grubhub gift card",
-    note: "Make some midnight memories at Swem with some Cooks! Then go try all the other spots around Wammy.",
+    note: "Make midnight memories at Swem with some Cooks! Then go try all the other spots around Wammy.",
     countdown: ["New year", "New spots", "Hungry goat"],
     link: "",
     linkText: "Use your gift card",

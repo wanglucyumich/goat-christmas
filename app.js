@@ -614,9 +614,9 @@ const themes = {
   takeout: {
     say: "Tap to deliver it",
     make(stage, finish, say) {
-      stage.innerHTML = `<button type="button" class="road" aria-label="Drive the scooter"><span class="homes">${Art.house(3).svg}</span><span class="bike">${Art.scooter}</span><span class="line"></span></button>`;
+      stage.innerHTML = `<button type="button" class="road" aria-label="Drive the scooter"><span class="homes">${Art.house(3).svg}<span class="doorway"><span class="inside"></span><span class="door" style="--d:${Art.house(3).look.door}"></span></span></span><span class="bike">${Art.scooter}</span><span class="line"></span></button>`;
       const b = $(".road", stage); let n = 0;
-      b.onclick = () => { if (n >= 5) return; n++; b.style.setProperty("--go", n); again($(".bike svg", b), "bump"); Sound.scoot(n); say(["On the way", "Left at the snowman", "Nearly there", "I can see your house", "It's here!"][n - 1]); if (n === 5) { later(Sound.knock, 500); finish(1300); } };
+      b.onclick = () => { if (n >= 5) return; n++; b.style.setProperty("--go", n); again($(".bike svg", b), "bump"); Sound.scoot(n); say(["On the way", "Left at the snowman", "Nearly there", "I can see your house", "It's here!"][n - 1]); if (n === 5) { later(Sound.knock, 500); later(() => $(".homes", b).classList.add("open"), 1300); finish(2300); } };
     },
   },
   present: {
