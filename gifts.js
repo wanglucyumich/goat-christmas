@@ -54,10 +54,6 @@ const FROM = "Chungus";
 // "own" plays the calendar's own pop tracks in the background, with no player anywhere.
 const MUSIC = "spotify";
 
-// What plays on each door's passcode page. Spotify links only. "" turns it off.
-const PASSCODE_SONG = "https://open.spotify.com/track/003vvx7Niy0yvhvHt4a68B"; // Mr. Brightside by The Killers
-const PASSCODE_SONG_START = 5;
-
 // What plays when she knocks on a house that isn't open yet. Spotify links only. "" turns it off.
 const LOCKED_SONG = "https://open.spotify.com/track/2drEUEg0TYQR6dDEHkpuPE"; // Patience by Tame Impala
 const LOCKED_SONG_START = 57;

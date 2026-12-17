@@ -26,7 +26,7 @@ const again = (el, cls) => { el.classList.remove(cls); void el.getBoundingClient
 document.querySelectorAll(".sound").forEach(b => b.onclick = () => {
   const on = Sound.toggle();
   document.querySelectorAll(".sound").forEach(x => { x.textContent = on ? "Sound on" : "Sound off"; x.setAttribute("aria-pressed", on); });
-  jukebox.mute(!on); basketBar.mute(!on); streetBar.mute(!on); gateBar.mute(!on);
+  jukebox.mute(!on); basketBar.mute(!on); streetBar.mute(!on);
 });
 
 const plainWord = s => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
@@ -137,10 +137,10 @@ const spotify = () => spotifyApi ||= new Promise((ok, no) => {
 });
 // Jump to the best line. Only whole songs have one: a logged-out preview is about 30 seconds, so it plays as it comes.
 const jumpTo = (c, d, start) => { if (start && d.duration > 45000 && d.position < start * 1000 - 1500) { c.seek(start); return true; } return false; };
-// Every Spotify bar sits in a little record player. The record and arm stand above the bar and never cover it.
-document.querySelectorAll("#jukebox, .song-bar, #basket-player, #street-player").forEach(b => {
+// Every Spotify bar sits in a little suitcase record player, beside the record, with nothing covering either.
+document.querySelectorAll("#jukebox, #basket-player, #street-player").forEach(b => {
   b.classList.add("deck");
-  b.insertAdjacentHTML("afterbegin", `<span class="deck-top" aria-hidden="true"><svg class="vinyl" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#1d1830"/><circle cx="50" cy="50" r="42" fill="none" stroke="#3d3557" stroke-width="2"/><circle cx="50" cy="50" r="34" fill="none" stroke="#3d3557" stroke-width="2"/><path d="M50 6a44 44 0 0 1 31 13L67 33a24 24 0 0 0-17-7zM50 94a44 44 0 0 1-31-13l14-14a24 24 0 0 0 17 7z" fill="#fff" opacity=".13"/><circle cx="50" cy="50" r="19" fill="#e0314b"/><path d="M50 61c-12-8-9-17-4-15 2 1 3 2 4 4 1-2 2-3 4-4 5-2 8 7-4 15z" fill="#fff"/></svg><svg class="arm" viewBox="0 0 60 50"><path d="M50 44 46 18 20 34" fill="none" stroke="#8c1c3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 25 12 34l5 8 12-9z" fill="#e0314b"/></svg><b>\u266A</b><b>\u266B</b></span>`);
+  b.insertAdjacentHTML("afterbegin", `<span class="platter" aria-hidden="true"><svg viewBox="0 0 96 80"><circle cx="40" cy="40" r="39" fill="#f3d9c4"/><g class="vinyl"><circle cx="40" cy="40" r="36" fill="#2a2140"/><g fill="none" stroke="#4b3f6b" stroke-width="1.2"><circle cx="40" cy="40" r="31"/><circle cx="40" cy="40" r="26"/><circle cx="40" cy="40" r="21"/></g><path d="M40 6a34 34 0 0 1 24 10L54 27a19 19 0 0 0-14-6zM40 74a34 34 0 0 1-24-10l10-11a19 19 0 0 0 14 6z" fill="#fff" opacity=".16"/><circle cx="40" cy="40" r="15" fill="#ff8fab"/><path d="M40 49c-10-7-8-14-3.500-12.500 2 .6 3 2 3.500 3.200.5-1.200 1.500-2.600 3.500-3.200C48 35 50 42 40 49z" fill="#fff"/></g><circle cx="40" cy="40" r="1.800" fill="#2a2140"/><g class="arm"><path d="M86 14 84 44 64 57" fill="none" stroke="#d9a441" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/><path d="M67 50 56 58l4 6 12-7z" fill="#fff" stroke="#d9a441" stroke-width="1.500"/></g><circle cx="86" cy="13" r="7" fill="#d9a441"/><circle cx="86" cy="13" r="3" fill="#fff6e6"/><circle cx="87" cy="70" r="5" fill="#ff8fab"/></svg><b>\u266A</b><b>\u266B</b></span>`);
 });
 const spin = (el, d) => el.classList.toggle("spinning", !d.isPaused);
 
@@ -237,7 +237,7 @@ function askPasscode(g, b) {
   $("#gate-number").textContent = toDate(g.date).getDate();
   gate.style.setProperty("--d", $(".door", b).style.getPropertyValue("--d"));
   $("#gate-note").textContent = preview ? `Preview: it's \u201C${g.passcode}\u201D` : `${FROM} has today's secret word.`;
-  gate.showModal(); word.focus(); gateBar.load(PASSCODE_SONG, PASSCODE_SONG_START, true);
+  gate.showModal(); word.focus();
 }
 $("#gate-form").onsubmit = e => {
   e.preventDefault(); const [g, b] = knocking;
@@ -433,10 +433,6 @@ function basketMusic(link, from) {
   if (ownMusic) Sound.play(inBasket().length === gifts.length ? "stars" : "present", .6);
 }
 basket.addEventListener("close", () => { basketBar.stop(); if (ownMusic) Sound.hush(); });
-
-// Each door's passcode page plays Mr. Brightside.
-const gateBar = spotifyBar($("#gate-frame"), { active: () => gate.open, loop: true });
-gate.addEventListener("close", () => gateBar.stop());
 
 // Knock too early and the street plays Patience.
 const streetBox = $("#street-player"), streetBar = spotifyBar($("#street-frame"), { active: () => !room.open && !basket.open && !gate.open, loop: false });
