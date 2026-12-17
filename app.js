@@ -316,13 +316,22 @@ function buildUp(g) {
   lines.forEach((l, i) => later(() => { paint(i); el.textContent = l; el.dataset.turn = i % 3; again(el, "slam"); Sound.beat(i, ownMusic); }, i * step));
   const roll = lines.length * step;
   later(() => { paint(lines.length); el.textContent = g.big ? "Here it comes" : "It\u2019s\u2026"; again(el, "slam"); Sound.drum(1.15); later(() => el.classList.add("shiver"), 350); }, roll);
-  later(() => jukebox.start(g, () => { clearTimers(); reveal(g, false); }, () => pressPlay(paint, lines.length + 1)), roll + 1200);
+  later(() => jukebox.start(g, () => { clearTimers(); reveal(g, false); }, pressPlay), roll + 1200);
 }
 
-// Where the browser wants a tap before it plays a song, that tap opens the present.
-function pressPlay(paint, i) {
-  paint(i);
-  play.innerHTML = `<div class="cue"><p class="flash slam" id="room-title">Press play</p><p class="cue-note">Your present is waiting for its song</p><svg class="cue-arrow" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 6v54M8 40l22 22 22-22" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div><button type="button" class="plain cue-skip">Open it without the song</button>`;
+// Where the browser wants a tap before it plays a song, the player is the tag on a wrapped present, so pressing
+// play is what opens it. The player itself sits on top of the box with nothing covering it.
+function pressPlay() {
+  room.style.setProperty("--card", "#4b3aa6"); room.style.setProperty("--on", "#fff");
+  play.innerHTML = `<div class="cue"><p class="cue-title" id="room-title">Press play to open it</p><div class="cue-box"><svg viewBox="0 0 380 330" aria-hidden="true"><path d="M22 128h336v172q0 22-22 22H44q-22 0-22-22z" fill="#e0314b"/><path d="M22 128h336v14H22z" fill="#0002"/><path d="M166 128h48v194h-48z" fill="#ffd873"/><g class="cue-lid"><rect x="6" y="76" width="368" height="54" rx="12" fill="#f04a62"/><path d="M166 76h48v54h-48z" fill="#ffe29a"/><path d="M190 78C120 84 84 40 112 16c30-20 72 20 78 62 6-42 48-82 78-62 28 24-8 68-78 62z" fill="#ffd873"/><path d="M176 66C140 66 116 44 126 32c14-10 40 10 50 34zM204 66c36 0 60-22 50-34-14-10-40 10-50 34z" fill="#e8b53f"/><circle cx="190" cy="72" r="17" fill="#ffe29a"/></g></svg><span class="cue-slot"></span></div></div><button type="button" class="plain cue-skip">Open it without the song</button>`;
+  const box = $("#jukebox"), slot = $(".cue-slot", play);
+  const place = () => {
+    if (!slot.isConnected) return removeEventListener("resize", place);
+    const a = slot.getBoundingClientRect(), b = box.getBoundingClientRect(), now = parseFloat(box.style.getPropertyValue("--lift")) || 0;
+    box.style.setProperty("--lift", `${a.top + a.height / 2 - (b.top + b.height / 2 - now)}px`);
+  };
+  // Measure with the box at rest, then let it bounce in.
+  const wrap = slot.parentNode; wrap.style.animation = "none"; box.style.removeProperty("--lift"); place(); wrap.style.animation = ""; addEventListener("resize", place);
   $(".cue-skip", play).onclick = jukebox.skip;
 }
 
