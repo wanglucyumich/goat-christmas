@@ -15,10 +15,16 @@ const gifts = [...GIFTS].sort((a, b) => toDate(a.date) - toDate(b.date));
 const last = gifts[gifts.length - 1];
 const midnight = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const daysUntil = g => Math.round((toDate(g.date) - midnight()) / 864e5);
-const unlocked = g => preview || daysUntil(g) <= 0;
+// The moment a door unlocks: midnight, unless it has its own time.
+const opensAt = g => { const d = toDate(g.date), [h, m] = (g.time || "0:0").split(":").map(Number); d.setHours(h, m || 0); return d; };
+const unlocked = g => preview || Date.now() >= opensAt(g);
+const clock = g => g.time ? ` at ${opensAt(g).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : "";
+const whenOpens = g => { const d = daysUntil(g); return (d <= 0 ? (opensAt(g).getHours() >= 17 ? "tonight" : "today") : d === 1 ? "tomorrow" : `on ${nice(g)}`) + clock(g); };
 const nice = (g, o = { weekday: "long", month: "long", day: "numeric" }) => toDate(g.date).toLocaleDateString("en-US", o);
 const short = { month: "long", day: "numeric" };
 const words = ["Zero","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen"];
+// True when the first door opens on its own, days before the rest.
+const early = gifts.length > 2 && toDate(gifts[1].date) - toDate(gifts[0].date) > 2 * 864e5;
 const count = n => words[n] || String(n);
 const inBasket = () => gifts.filter(g => opened.has(g.date));
 const again = (el, cls) => { el.classList.remove(cls); void el.getBoundingClientRect(); el.classList.add(cls); };
@@ -94,7 +100,7 @@ function refresh() {
   let s;
   if (preview) s = "Preview: every door opens and nothing is saved";
   else if (waiting) s = waiting === 1 ? "A door is ready for you" : `${count(waiting)} doors are ready for you`;
-  else if (next) { const d = daysUntil(next), t = next === gifts[0] ? "first" : "next"; s = d === 1 ? `The ${t} door opens tomorrow` : `The ${t} door opens in ${d} days`; }
+  else if (next) { const d = daysUntil(next), t = next === gifts[0] ? "first" : "next"; s = d <= 1 ? `The ${t} door opens ${whenOpens(next)}` : `The ${t} door opens in ${d} days`; }
   else s = "Every light on the street is on";
   if ($("#status").textContent !== s) $("#status").textContent = s;
   const got = inBasket();
@@ -102,7 +108,7 @@ function refresh() {
   $("#tally").textContent = got.length ? `Your basket: ${got.length} of ${gifts.length}` : "Your basket is empty for now";
 }
 $("#heading").textContent = `${NAME} Street`;
-$("#intro").textContent = `${count(gifts.length)} little houses, one for each day from ${nice(gifts[0], short)} to ${nice(last, short)}.`;
+$("#intro").textContent = early ? `${count(gifts.length)} little houses. One opens on ${nice(gifts[0], short)}, then one each day from ${nice(gifts[1], short)} to ${nice(last, short)}.` : `${count(gifts.length)} little houses, one for each day from ${nice(gifts[0], short)} to ${nice(last, short)}.`;
 
 let toastTimer;
 function toast(t) {
@@ -116,7 +122,7 @@ function visit(g, b) {
   Sound.ready(); Sound.knock();
   if (!unlocked(g)) {
     again(b, "knock"); setTimeout(bePatient, 850); // let the knock be heard first
-    const d = daysUntil(g), when = d === 1 ? "Opens tomorrow." : `Opens ${nice(g)}.`;
+    const when = `Opens ${whenOpens(g)}.`;
     toast(g.hint ? `A voice inside says: “${g.hint}” ${when}` : `Nobody's home yet. ${when}`);
     return;
   }

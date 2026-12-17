@@ -1,6 +1,6 @@
 # Goat Christmas
 
-A little advent calendar. An opening walk, then a street where one door opens each day from December 24 to January 2. Every present goes into a basket.
+A little advent calendar. An opening walk, then a street where one door opens on December 17 at 6:30 PM, then one each day from December 25 to January 2. Every present goes into a basket.
 
 ## Change the presents
 
@@ -16,7 +16,7 @@ Add `?preview` to the end of the site's address. Every door opens and nothing is
 
 ## Good to know
 
-- Doors unlock at midnight on the visitor's own device.
+- Doors unlock at midnight on the visitor's own device, or at a door's own `time`.
 - Opened doors are remembered in that browser only.
 - This repository is public, so anyone who finds it can read `gifts.js`.
 - Each door needs its date to arrive and its passcode typed in. The passcodes are in `gifts.js`.

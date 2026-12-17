@@ -4,6 +4,8 @@
    Each { ... } block is one house on the street.
 
      date    the day its door unlocks (year-month-day)
+     time    optional: what time it unlocks that day, like "18:30" for 6:30 PM. Without it,
+             the door unlocks at midnight
      passcode  the secret word she types to unlock the door. Capitals and spaces
              don't matter. "" means no passcode
      song    a YouTube or Spotify song link. It plays when the present is revealed. "" uses the
@@ -67,18 +69,19 @@ const FULL_BASKET_SONG_START = 20;
 
 const GIFTS = [
   {
-    date: "2026-12-24",
-    passcode: "drpepper",
-    song: "https://open.spotify.com/track/44Ljlpy44mHvLJxcYUvTK0",
-    songName: "Chocolate by The 1975",
-    songStart: 51,
-    theme: "kisses",
-    hint: "Don't leave it near the fireplace.",
-    gift: "Hershey's Kisses",
-    note: "Something sweet to start us off. The first thing in your basket!",
-    countdown: ["It's sweet", "It's shiny", "Mwah"],
-    squirrel: "gray",
-    fact: "They fake burying nuts to fool anyone watching, then keep the nut. They're all over NJ, so trust nobody at home.",
+    date: "2026-12-17",
+    time: "18:30",
+    passcode: "nogrilledchicken",
+    song: "https://open.spotify.com/track/3xClevycpBON8bkyxFbAna",
+    songName: "Taste Back by Harry Styles",
+    songStart: 65,
+    theme: "chicken",
+    hint: "Be home for this one. Listen for the doorbell.",
+    gift: "Fluffies",
+    note: "Remember when you tried Fluffies but had no taste? Let's hope you got your taste back, and try again! Yassss Fluffies!",
+    countdown: ["It's hot", "It's crispy", "This time you'll taste it"],
+    squirrel: "fox",
+    fact: "This is the squirrel you see all over Ann Arbor (yay, Go Blue!). They can sort their nuts by type, like folders on a computer, and they bury thousands of them a year.",
   },
   {
     date: "2026-12-25",
@@ -97,17 +100,17 @@ const GIFTS = [
   },
   {
     date: "2026-12-26",
-    passcode: "nogrilledchicken",
-    song: "https://open.spotify.com/track/3xClevycpBON8bkyxFbAna",
-    songName: "Taste Back by Harry Styles",
-    songStart: 65,
-    theme: "chicken",
-    hint: "Be home for this one. Listen for the doorbell.",
-    gift: "Fluffies",
-    note: "Remember when you tried Fluffies but had no taste? Let's hope you got your taste back, and try again! Yassss Fluffies!",
-    countdown: ["It's hot", "It's crispy", "This time you'll taste it"],
-    squirrel: "fox",
-    fact: "This is the squirrel you see all over Ann Arbor (yay, Go Blue!). They can sort their nuts by type, like folders on a computer, and they bury thousands of them a year.",
+    passcode: "drpepper",
+    song: "https://open.spotify.com/track/44Ljlpy44mHvLJxcYUvTK0",
+    songName: "Chocolate by The 1975",
+    songStart: 51,
+    theme: "kisses",
+    hint: "Don't leave it near the fireplace.",
+    gift: "Hershey's Kisses",
+    note: "Something sweet for your basket!",
+    countdown: ["It's sweet", "It's shiny", "Mwah"],
+    squirrel: "gray",
+    fact: "They fake burying nuts to fool anyone watching, then keep the nut. They're all over NJ, so trust nobody at home.",
   },
   {
     date: "2026-12-27",
