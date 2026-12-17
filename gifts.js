@@ -62,7 +62,7 @@ const LOCKED_SONG_START = 57;
 // What plays on the basket page: one song while it fills up, another once it's full. Spotify links only.
 const BASKET_SONG = "https://open.spotify.com/track/2drEUEg0TYQR6dDEHkpuPE"; // Patience by Tame Impala
 const BASKET_SONG_START = 57;
-const FULL_BASKET_SONG = "https://open.spotify.com/track/4ePP9So5xRzspjLFVVbj90"; // Two Princes by Spin Doctors
+const FULL_BASKET_SONG = "https://open.spotify.com/track/0hUepWE4GoMwtKgU8vE617"; // G.O.A.T. by Eric Bellinger
 const FULL_BASKET_SONG_START = 20;
 
 const GIFTS = [
