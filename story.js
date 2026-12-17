@@ -9,7 +9,7 @@ const captions = [
   ["One door opens each day", `From ${nice(gifts[0], short)} to ${nice(last, short)}. ${FROM} will send you a secret passcode for each one. Knock early and you might get a hint. Try it.`],
   ["There's a present behind every door", "You'll have to do a little work to get to it."],
   ["They all go in your basket", "It fills up day by day, so you can see everything you've got so far."],
-  ["Get your basket from me", `Pick it up on or after ${nice(last, short)}. Super special day! Love, ${FROM}`],
+  ["Get your basket from me", `Pick it up on or after ${nice(last, short)}. Super special day! Love, ${SIGNED}`],
 ];
 const N = captions.length;
 $("#captions").innerHTML = captions.map((_, i) => `<div class="caption">${i ? "<h2></h2>" : "<h1></h1>"}<p></p>${i === 0 ? `<button type="button" class="pill" id="start">Start trotting</button>` : i === N - 1 ? `<button type="button" class="pill" id="arrive">See your street</button>` : ""}</div>`).join("");
@@ -26,7 +26,7 @@ world.innerHTML =
   tree(222, 1) + `<button type="button" class="prop knocker" style="--k:2" aria-label="Knock on the door"><span class="bubble">Knock knock!</span>${houseBox(0, "?")}</button>` +
   tree(292, 1.2) + tree(318, .9, 8) + prop(3, "gold", `<div class="pops">${["#ffd873", "#ff8fab", "#8fe3ff", "#fff", "#ffd873"].map(star).join("")}</div>${gold}`) +
   tree(396, 1) + prop(4, "carry", `<div class="falling">${["present", "lights", "fireworks"].map(t => Art.svg(t)).join("")}</div><div class="empty">${Art.basket([])}</div><div class="filled">${Art.basket(["present", "lights", "fireworks"])}</div>`) +
-  tree(488, 1.1) + tree(590, 1.2) + prop(5, "friend", `<div class="hearts">${"<i></i>".repeat(3)}</div><button type="button" class="chungus" aria-label="Say hi to ${FROM}"><span class="bubble" hidden></span><img src="chungus.webp" alt=""></button><svg class="mound" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C20 8 50 14 74 10s60-12 88 4 30 18 38 26z" fill="#fbfdff"/></svg>`);
+  tree(488, 1.1) + tree(590, 1.2) + prop(5, "friend", `<div class="hearts">${"<i></i>".repeat(3)}</div><button type="button" class="chungus" aria-label="Say hi to ${SIGNED}"><span class="bubble" hidden></span><img src="chungus.webp" alt=""></button><svg class="mound" viewBox="0 0 200 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40C20 8 50 14 74 10s60-12 88 4 30 18 38 26z" fill="#fbfdff"/></svg>`);
 goat.innerHTML = Art.goat();
 $(".load", goat).innerHTML = `<svg x="44" y="6" width="96" height="84" viewBox="0 -14 300 264">${Art.basket(["present", "lights", "fireworks"]).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg>`;
 
@@ -38,7 +38,7 @@ $(".knocker").onclick = e => {
 let c = 0;
 $(".chungus").onclick = e => {
   again($("img", e.currentTarget), "hop");
-  const b = $(".bubble", e.currentTarget); b.hidden = false; b.textContent = [`Hi, I'm ${FROM}.`, "I made you all of this.", "Hurry up, goat."][c++ % 3]; again(b, "pop");
+  const b = $(".bubble", e.currentTarget); b.hidden = false; b.textContent = [`Hi, I'm ${SIGNED}.`, "I made you all of this.", "Hurry up, goat."][c++ % 3]; again(b, "pop");
 };
 goat.onclick = () => { again($("svg", goat), "hop"); };
 

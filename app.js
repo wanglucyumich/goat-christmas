@@ -385,7 +385,7 @@ const basket = $("#basket");
 function openBasket() {
   const got = inBasket(), full = got.length === gifts.length;
   $("#basket-title").textContent = full ? "Your basket is full" : "Your Christmas basket";
-  $("#basket-note").textContent = !got.length ? `The first present goes in on ${nice(gifts[0], short)}.` : full ? `All of it is yours. Come and get it from ${FROM}.` : `${count(got.length)} in, ${gifts.length - got.length} to go. You get the basket on or after ${nice(last, short)}.`;
+  $("#basket-note").textContent = !got.length ? `The first present goes in on ${nice(gifts[0], short)}.` : full ? "Excited to see you!" : `${count(got.length)} in, ${gifts.length - got.length} to go. You get the basket on or after ${nice(last, short)}.`;
   $("#basket-art").innerHTML = Art.basket(got.map(g => g.theme)) + (full ? `<img class="sitter" src="chungus.webp" alt="${FROM}">` : "");
   const dl = $("#totals"), kinds = new Set(got.map(g => g.squirrel)).size;
   dl.hidden = !full;

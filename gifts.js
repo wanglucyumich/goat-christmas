@@ -49,6 +49,7 @@ const SITE_NAME = "Goat Christmas";
 const SITE_PASSCODE = "goblue!"; // typed once to get into the site. "" turns it off
 const NAME = "Rachel";
 const FROM = "Chungus";
+const SIGNED = "Lucy"; // the name at the end of the walk
 
 // "spotify" plays the real songs, with Spotify's player showing.
 // "own" plays the calendar's own pop tracks in the background, with no player anywhere.
