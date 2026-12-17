@@ -179,7 +179,7 @@ const jukebox = (() => {
     if (loaded) return; loaded = true;
     window.onYouTubeIframeAPIReady = () => {
       player = new YT.Player("yt", { width: 320, height: 200, host: "https://www.youtube-nocookie.com", playerVars: { playsinline: 1, rel: 0, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3 },
-        events: { onReady: () => { player.ok = true; load(); }, onStateChange: onState, onError: () => { playing = false; wanted = null; room.classList.remove("has-video", "ad"); useBackup(); } } });
+        events: { onReady: () => { player.ok = true; load(); }, onStateChange: onState, onError: () => { playing = false; wanted = null; room.classList.remove("has-video", "tuned", "ad"); useBackup(); } } });
     };
     document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api", onerror: () => { loaded = false; } }));
   }
@@ -217,10 +217,12 @@ const jukebox = (() => {
       const check = () => busy() ? later(check, 200) : go();
       check();
     },
+    // Make room for the player before the present lands, so nothing moves when it appears.
+    reserve() { if (wanted || spWanted) room.classList.add("has-video"); },
     play(g, delay) {
       fallback = g.theme;
       if (!wanted && !spWanted) return void Sound.play(g.theme, delay);
-      room.classList.remove("ad"); room.classList.add("has-video");
+      room.classList.remove("ad"); room.classList.add("has-video", "tuned");
       if (spWanted) { if (spReady && Sound.isOn()) sp.play(); } else if (player && player.ok && (set || !sawAd)) player.playVideo();
       backup = setTimeout(useBackup, 4000);
     },
@@ -294,7 +296,7 @@ function reveal(g, seen) {
   if (!seen) { opened.add(g.date); save(); refresh(); }
   const track = Sound.track(g.theme); room.style.setProperty("--beat", `${60 / track.bpm}s`);
   play.replaceChildren(); play.hidden = true; room.classList.remove("hushed");
-  room.classList.add("shown"); room.classList.toggle("grand", !!g.big); room.classList.toggle("fresh", !seen);
+  jukebox.reserve(); room.classList.add("shown"); room.classList.toggle("grand", !!g.big); room.classList.toggle("fresh", !seen);
   giftEl.className = ""; giftEl.replaceChildren(); giftEl.hidden = false;
   const add = (tag, props) => giftEl.appendChild(Object.assign(document.createElement(tag), props));
   const show = Reveals[g.theme] || Reveals.present;
@@ -355,20 +357,21 @@ function drop(g, b) {
   const prize = $(".prize", giftEl), before = inBasket().filter(x => x !== g), after = inBasket();
   $("#dock-basket").innerHTML = Art.basket(before.map(x => x.theme)); $("#dock-count").textContent = "";
   dock.hidden = false; again(dock, "rise");
-  Sound.whoosh(); giftEl.classList.add("leaving");
+  Sound.whoosh(); giftEl.classList.add("leaving"); room.classList.add("settling");
   later(() => {
     const p = prize.getBoundingClientRect(), d = $("#dock-basket").getBoundingClientRect();
     const x = d.left + d.width / 2 - p.left - p.width / 2, y = d.top + d.height * .45 - p.top - p.height / 2;
     prize.style.zIndex = 5;
-    if (!calm) prize.animate([{ transform: "none" }, { transform: `translate(${x * .5}px,${Math.min(y, 0) - 110}px) rotate(-16deg) scale(1.05)`, offset: .4, easing: "ease-in" }, { transform: `translate(${x}px,${y}px) rotate(14deg) scale(.3)`, opacity: 1 }], { duration: 850, easing: "ease-out", fill: "forwards" });
-  }, 450);
+    if (!calm) prize.animate([{ transform: "none" }, { transform: `translate(${x * .5}px,${Math.min(y, 0) - 45}px) rotate(-16deg) scale(1.05)`, offset: .4, easing: "ease-in" }, { transform: `translate(${x}px,${y}px) rotate(14deg) scale(.3)`, opacity: 1 }], { duration: 850, easing: "ease-out", fill: "forwards" });
+  }, 950);
   later(() => {
     prize.style.visibility = "hidden";
     $("#dock-basket").innerHTML = Art.basket(after.map(x => x.theme)); again(dock, "plop"); Sound.plop(); burst(.5, .7, 40);
     const left = gifts.length - after.length;
     $("#dock-count").textContent = left ? `${after.length} of ${gifts.length} in your basket` : "Your basket is full!";
-  }, calm ? 500 : 1300);
-  later(() => { room.close(); if (after.length === gifts.length) openBasket(); }, calm ? 2200 : 3100);
+  }, calm ? 500 : 1800);
+  later(() => room.classList.add("bye"), calm ? 2100 : 3500);
+  later(() => { room.close(); if (after.length === gifts.length) openBasket(); }, calm ? 2200 : 3850);
 }
 function leave() { clearTimers(); rain.replaceChildren(); Sound.hush(); jukebox.stop(); sparks.length = 0; giftEl.classList.remove("leaving"); refresh(); }
 room.addEventListener("close", leave);
