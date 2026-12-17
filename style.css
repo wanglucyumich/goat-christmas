@@ -448,3 +448,15 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 }
 @media(min-height:540px) and (max-width:700px){.by-spotify.has-video #gift{padding-top:3.2rem!important}.by-spotify.has-video #gift.squirrels{padding-top:4.3rem!important}}
 @media(max-height:660px){.by-spotify.has-video #gift .panel .pill{padding:.5rem 1.4rem;font-size:1.1rem}}
+
+/* ---------- photos that fall with the confetti ---------- */
+#gift>.photos{position:absolute;left:0;right:0;top:0;z-index:0;overflow:hidden;pointer-events:none}
+#gift>.photos.narrow{-webkit-mask:linear-gradient(#000 72%,#0000);mask:linear-gradient(#000 72%,#0000)}
+.photos figure{position:absolute;top:0;margin:0;width:var(--side);display:flex;animation:photo var(--t) var(--w) linear infinite backwards;will-change:transform}
+.photos .left{left:0;justify-content:flex-start;padding-left:calc(var(--nudge)*var(--side)*var(--wander,.2) + 6px)}.photos .right{right:0;justify-content:flex-end;padding-right:calc(var(--nudge)*var(--side)*var(--wander,.2) + 6px)}
+#gift .photos img{box-sizing:content-box;height:calc(var(--tall)*.84);width:auto;max-width:none;max-height:none;margin:0;border:solid #fff;border-width:calc(var(--tall)*.04) calc(var(--tall)*.04) calc(var(--tall)*.12);border-radius:5px;box-shadow:0 8px 22px #0006;animation:sway 3.4s var(--w) ease-in-out infinite alternate}
+@keyframes photo{from{transform:translateY(var(--from))}to{transform:translateY(var(--to))}}
+@keyframes sway{from{rotate:calc(var(--lean)*-.6)}to{rotate:var(--lean)}}
+.photos figure[hidden]{display:none}
+.photos.narrow{--wander:0}
+@media(min-height:540px) and (max-width:999px){.by-spotify.snapped.has-video #gift:not(.squirrels)>.prize,.by-spotify .snapped.has-video #gift:not(.squirrels)>.prize{height:min(58vw,36vh,26rem)}}

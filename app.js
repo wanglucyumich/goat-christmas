@@ -268,6 +268,7 @@ function enter(g, from, seen) {
   room.style.setProperty("--x", r ? `${r.left + r.width / 2}px` : "50%"); room.style.setProperty("--y", r ? `${r.top + r.height * .75}px` : "50%");
   giftEl.hidden = true; dock.hidden = true; play.hidden = false; play.replaceChildren(); sparks.length = 0;
   room.showModal(); sizeSparks(); Sound.whoosh(); jukebox.cue(g);
+  (g.photos || []).forEach(p => { new Image().src = p; });
   if (seen) return reveal(g, true);
   play.innerHTML = `<h2 id="room-title">${t.say}</h2><div class="stage"></div>`;
   let done = false;
@@ -291,6 +292,34 @@ function buildUp(g) {
   const roll = lines.length * step;
   later(() => { paint(lines.length); el.textContent = g.big ? "Here it comes" : "It\u2019s\u2026"; again(el, "slam"); Sound.drum(1.15); later(() => el.classList.add("shiver"), 350); }, roll);
   later(() => reveal(g, false), roll + 1200);
+}
+
+// Photos that fall with the confetti, as polaroids, in a new order each visit. They keep to the sides on a wide
+// screen. On a narrow one they fade out before they reach the words.
+function photoShower(g, seen) {
+  const box = document.createElement("div"), list = g.photos.map(p => [p, Math.random()]).sort((a, b) => a[1] - b[1]);
+  box.className = "photos"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = list.map(([p], i) => `<figure class="${i % 2 ? "right" : "left"}" style="--lean:${(Math.random() * 7 + 3) * (Math.random() < .5 ? -1 : 1)}deg;--nudge:${Math.random()}"><img src="${p}" alt=""></figure>`).join("");
+  giftEl.insertBefore(box, $(".prize", giftEl)); room.classList.add("snapped");
+  const fit = first => {
+    const words = [...giftEl.querySelectorAll("#room-title,.note")], wide = innerWidth >= 1000;
+    const side = wide ? Math.min(...words.map(w => { const r = document.createRange(); r.selectNodeContents(w); return r.getBoundingClientRect().left; })) - 28 : innerWidth * .36;
+    const tall = wide ? Math.min(innerHeight * .34, side * .64, 300) : Math.min(innerHeight * .17, innerWidth * .3, 170);
+    const depth = wide ? innerHeight : words[0].offsetTop - 4, gap = tall * 1.42, lane = Math.ceil(list.length / 2);
+    const travel = Math.max(lane * gap, depth + gap), speed = wide ? 120 : 66, time = travel / speed;
+    box.classList.toggle("narrow", !wide); box.style.height = `${depth}px`;
+    box.style.setProperty("--tall", `${tall}px`); box.style.setProperty("--side", `${side}px`);
+    box.style.setProperty("--from", `${depth + gap * .1 - travel}px`); box.style.setProperty("--to", `${depth + gap * .1}px`); box.style.setProperty("--t", `${time}s`);
+    if (!first) return;
+    const pics = [...box.children];
+    if (calm) { pics.forEach((f, i) => { const y = Math.floor(i / 2) * gap + tall * .25; f.hidden = y + tall > depth; f.style.transform = `translateY(${y}px)`; }); return; }
+    // A few are already falling when the curtain opens. Opening the door again starts with the sky already full.
+    const start = seen ? -time : 1.2 - (travel - depth - gap * 1.1) / speed - time * .4;
+    if (first) pics.forEach((f, i) => f.style.setProperty("--w", `${start + i * time / (lane * 2)}s`));
+  };
+  // Measure the words at their real size, before the title slams in.
+  const fresh = room.classList.contains("fresh"); room.classList.remove("fresh"); fit(true); room.classList.toggle("fresh", fresh);
+  addEventListener("resize", function again() { box.isConnected ? fit() : removeEventListener("resize", again); });
 }
 
 // Card two: the present, with its own track.
@@ -321,6 +350,7 @@ function reveal(g, seen) {
   if (g.link) add("a", { className: "plain", href: g.link, target: "_blank", rel: "noopener", textContent: g.linkText || "Open your gift" });
   const b = add("button", { type: "button", className: "pill", textContent: "Next" });
   b.onclick = () => showSquirrels(g, seen);
+  if (g.photos) photoShower(g, seen);
   room.scrollTop = 0; h.focus({ preventScroll: true });
   if (seen) { Sound.ready(); jukebox.play(g, .15); return; }
   sizeSparks(); show.sound(); later(() => burst(.5, .35, 110), show.later || 500);

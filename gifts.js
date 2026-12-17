@@ -207,6 +207,7 @@ const GIFTS = [
     note: "Here's something stupid for you. Happy super special day, goat.",
     countdown: ["January 2", "Super special day", "One goat", "Something stupid"],
     big: true,
+    photos: ["photos/1.webp", "photos/2.webp", "photos/3.webp", "photos/4.webp", "photos/5.webp", "photos/6.webp", "photos/7.webp", "photos/8.webp", "photos/9.webp", "photos/10.webp"],
     squirrel: "americanred",
     fact: "They live alone and fight everyone, but a red squirrel will sometimes adopt a baby relative who lost its mom. NJ has these too.",
   },
