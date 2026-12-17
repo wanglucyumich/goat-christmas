@@ -427,3 +427,24 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 @media(min-width:900px){.row .house{flex-basis:clamp(140px,20vh,230px)}.row .house.finale{flex-basis:clamp(168px,24vh,275px)}}
 @media(max-width:560px){.knocker{left:calc(var(--k)*100vw + 47vw)}#rain img{--slide:0vw}.tree{display:none}.prop{left:calc(var(--k)*100vw + 47vw)}.three{left:calc(var(--k)*100vw + 44vw)}#goat{left:4px}.friend{left:calc(var(--k)*100vw + 50vw)}#scene{--floor:20vh}.bell{width:68px;height:104px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}#snow{display:none}}
+
+/* ---------- fitting a present above the record player ----------
+   The picture gives way first, then the type, so the button always has room beneath it. */
+@media(min-height:540px){
+  .by-spotify.has-video #gift{height:100%;min-height:0;padding:clamp(1.5rem,6vh,4rem) 1.25rem calc(134px + clamp(22px,4.5vh,60px))!important}
+  .by-spotify.has-video #gift>:not(.prize){flex:none}
+  .by-spotify.has-video #gift:not(.squirrels)>.prize{width:auto;height:min(54vw,30vh,24rem);flex:0 1 auto;min-height:56px}
+  .by-spotify.has-video #gift:not(.squirrels)>.prize svg{height:100%;width:auto;margin:auto}
+  .by-spotify.has-video #gift>h2{font-size:clamp(2.1rem,min(10vw,11vh),7.5rem);margin-top:clamp(.5rem,2.2vh,1.4rem)}
+  .by-spotify.has-video #gift>.note{font-size:clamp(1.05rem,min(4.8vw,2.7vh),1.5rem);margin-top:clamp(.5rem,1.9vh,1.2rem)}
+  .by-spotify.has-video #gift>.pill{margin-top:clamp(.8rem,2.8vh,1.75rem)}
+  .by-spotify.has-video #gift .panel{padding:clamp(.7rem,2vh,1.5rem) clamp(1rem,4vw,3rem) clamp(.9rem,2.4vh,2rem)}
+  .by-spotify.has-video .star-squirrel{width:clamp(56px,17vh,12rem)}
+  .by-spotify.has-video #gift .pair img{height:clamp(52px,16vh,11rem)}
+  .by-spotify.has-video #gift .panel h2{font-size:clamp(1.35rem,min(6.4vw,5vh),3.2rem);margin-top:clamp(.2rem,1vh,.75rem)}
+  .by-spotify.has-video #gift .species{font-size:clamp(.98rem,2.2vh,1.3rem);margin-top:clamp(.3rem,1.1vh,.8rem)}
+  .by-spotify.has-video #gift .panel .note{font-size:clamp(.96rem,min(4.4vw,2.4vh),1.45rem);line-height:1.35;margin-top:clamp(.25rem,.8vh,.5rem)}
+  .by-spotify.has-video #gift .panel .pill{margin-top:clamp(.6rem,2vh,1.4rem)}
+}
+@media(min-height:540px) and (max-width:700px){.by-spotify.has-video #gift.squirrels{padding-top:4.3rem!important}}
+@media(max-height:660px){.by-spotify.has-video #gift .pill{padding:.5rem 1.4rem;font-size:1.1rem}}

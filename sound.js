@@ -134,7 +134,11 @@ const S = {
   hush, ready, play: playTrack, stop: stopTrack, track: trackOf, isOn: () => on,
   toggle() { on = !on; if (!on) silence(); return on; },
   note: i => bell(scale[i % scale.length], 0, .9),
-  knock: () => [0, .15].forEach(t => { tone(150, t, .11, "triangle", .45, 80); noise(t, .05, 900, .2); }),
+  // Knuckles on a wooden door, three times. Most of it sits where laptop and phone speakers can play it.
+  knock: () => [[0, 1], [.19, .85], [.38, 1]].forEach(([t, v]) => {
+    noise(t, .022, 1900, 1.1 * v); noise(t, .06, 720, .95 * v);
+    tone(430, t, .1, "sine", .6 * v, 250); tone(860, t, .045, "triangle", .34 * v, 560); tone(150, t, .13, "sine", .5 * v, 75);
+  }),
   creak: () => { tone(210, 0, .5, "sawtooth", .025, 330); noise(.35, .4, 500, .12, "lowpass"); },
   whoosh: () => noise(0, .7, 300, .28, "bandpass", 3000),
   // A horse's trot: an even two-beat. Feet land in diagonal pairs, so each beat is two hooves a hair apart.

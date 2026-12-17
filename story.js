@@ -32,7 +32,7 @@ $(".load", goat).innerHTML = `<svg x="44" y="6" width="96" height="84" viewBox="
 
 const hints = gifts.map(g => g.hint).filter(Boolean); let h = 0;
 $(".knocker").onclick = e => {
-  again($(".house", e.currentTarget), "knock");
+  Sound.ready(); Sound.knock(); again($(".house", e.currentTarget), "knock");
   const b = $(".bubble", e.currentTarget); b.textContent = ["Not yet! Come back on the day.", hints[0] ? `Psst. ${hints[0]}` : "Psst. It's a good one.", "That's all you get, goat."][h++ % 3]; again(b, "pop");
 };
 let c = 0;

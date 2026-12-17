@@ -112,7 +112,7 @@ function visit(g, b) {
   if (busy) return;
   Sound.ready(); Sound.knock();
   if (!unlocked(g)) {
-    again(b, "knock"); bePatient();
+    again(b, "knock"); setTimeout(bePatient, 850); // let the knock be heard first
     const d = daysUntil(g), when = d === 1 ? "Opens tomorrow." : `Opens ${nice(g)}.`;
     toast(g.hint ? `A voice inside says: “${g.hint}” ${when}` : `Nobody's home yet. ${when}`);
     return;
