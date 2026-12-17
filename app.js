@@ -315,9 +315,9 @@ function buildUp(g) {
 // Where the browser wants a tap before it plays a song, that tap opens the present.
 function pressPlay(g, paint, i) {
   paint(i);
-  play.innerHTML = `<div class="press"><p class="flash slam" id="room-title">Press play</p><p class="press-note">Your present is waiting for its song</p><svg class="press-arrow" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 6v54M8 40l22 22 22-22" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div><button type="button" class="plain press-skip">Open it without the song</button>`;
+  play.innerHTML = `<div class="cue"><p class="flash slam" id="room-title">Press play</p><p class="cue-note">Your present is waiting for its song</p><svg class="cue-arrow" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 6v54M8 40l22 22 22-22" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div><button type="button" class="plain cue-skip">Open it without the song</button>`;
   const go = jukebox.ask(g, () => { clearTimers(); reveal(g, false); });
-  $(".press-skip", play).onclick = () => go();
+  $(".cue-skip", play).onclick = () => go();
 }
 
 // Photos that fall with the confetti, as polaroids, in a new order each visit. They keep to the sides on a wide

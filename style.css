@@ -462,9 +462,9 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 @media(min-height:540px) and (max-width:999px){.by-spotify.snapped.has-video #gift:not(.squirrels)>.prize,.by-spotify .snapped.has-video #gift:not(.squirrels)>.prize{height:min(58vw,36vh,26rem)}}
 
 /* ---------- "Press play", for browsers that need a tap before a song ---------- */
-.ask #jukebox{opacity:1;pointer-events:auto;animation:glow 1s infinite alternate}
-@keyframes glow{to{filter:drop-shadow(0 0 16px #fffc)}}
-.press{margin:auto;display:flex;flex-direction:column;align-items:center}.press .flash{margin:0;font-size:clamp(3.4rem,min(15vw,22vh),11rem)}
-.press-note{margin-top:1.6rem;font-size:clamp(1.15rem,3vh,1.6rem);font-weight:700;text-wrap:balance}
-.press-arrow{width:clamp(34px,8vh,64px);margin-top:1.2rem;animation:nod .6s infinite alternate ease-in-out}@keyframes nod{to{transform:translateY(12px)}}
-#play .press-skip{color:inherit;margin-bottom:108px;font-size:1rem;opacity:.85}
+.ask #jukebox{opacity:1;pointer-events:auto;animation:cueglow 1s infinite alternate}
+@keyframes cueglow{to{filter:drop-shadow(0 0 16px #fffc)}}
+.cue{margin:auto;display:flex;flex-direction:column;align-items:center}.cue .flash{margin:0;font-size:clamp(3.4rem,min(15vw,22vh),11rem)}
+.cue-note{margin-top:1.6rem;font-size:clamp(1.15rem,3vh,1.6rem);font-weight:700;text-wrap:balance}
+.cue-arrow{width:clamp(34px,8vh,64px);margin-top:1.2rem;animation:cuenod .6s infinite alternate ease-in-out}@keyframes cuenod{to{transform:translateY(12px)}}
+#play .cue-skip{color:inherit;margin-bottom:108px;font-size:1rem;opacity:.85}
