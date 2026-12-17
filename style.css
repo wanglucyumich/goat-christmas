@@ -132,6 +132,7 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 .t-cookies{--bg:#ffc4dc!important;--fg:#5b1d4a!important;--btn:#5b1d4a!important;--btn-ink:#fff!important}
 .t-spread{--bg:#f3c98b!important;--fg:#4a2013!important;--btn:#4a2013!important;--btn-ink:#fff!important}
 .t-watch{--bg:#5a3fb5!important}
+.t-soap{--bg:#1279a3!important}
 .t-bricks{--bg:#2a5fa8!important}
 .t-bricks:not(.hushed):not(.shown){background-image:radial-gradient(circle at 50% 46%,#4a80cb 0 15px,#1f4d8d 16px 18px,#0000 19px)!important;background-size:56px 56px!important}
 .t-chicken{--bg:#1f7a64!important}
@@ -468,3 +469,16 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 .cue-note{margin-top:1.6rem;font-size:clamp(1.15rem,3vh,1.6rem);font-weight:700;text-wrap:balance}
 .cue-arrow{width:clamp(34px,8vh,64px);margin-top:1.2rem;animation:cuenod .6s infinite alternate ease-in-out}@keyframes cuenod{to{transform:translateY(12px)}}
 #play .cue-skip{color:inherit;margin-bottom:108px;font-size:1rem;opacity:.85}
+
+/* ---------- shapeable soap ---------- */
+.t-soap #pattern{background:radial-gradient(circle,#0000 0 17px,var(--tone) 18px 22px,#0000 23px) 0 0/130px 130px,radial-gradient(circle,#0000 0 8px,var(--tone) 9px 12px,#0000 13px) 65px 50px/130px 130px!important}
+.t-soap .slam{animation-name:lather}@keyframes lather{from{transform:scale(.2);opacity:0}55%{transform:scale(1.14,.9)}75%{transform:scale(.95,1.06)}}
+.lump{position:relative;width:min(70vw,22rem,46vh)}.lump svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 10px 0 #0b5675)}
+.squish{animation:squish .5s}@keyframes squish{35%{transform:scale(1.35,.45)}60%{transform:scale(.82,1.2)}80%{transform:scale(1.07,.95)}}
+.froth i{position:absolute;bottom:30%;width:var(--s);height:var(--s);border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 32% 28%,#fff 0 12%,#ffffff38 14%);pointer-events:none;animation:floatup var(--t) var(--w) ease-out both}
+@keyframes floatup{from{transform:scale(.2);opacity:0}20%{opacity:1}85%{opacity:1}to{transform:translate(var(--x),-46vh) scale(1);opacity:0}}
+.suds{position:absolute;inset:0;background:#eaf8fd;animation:rinse .95s .35s cubic-bezier(.5,0,.4,1) forwards;clip-path:inset(0 0 0 0)}@keyframes rinse{to{clip-path:inset(0 0 0 100%)}}
+.suds i{position:absolute;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 16%,var(--c) 18%);box-shadow:inset -.5vmax -.6vmax 1.2vmax #a9dff055}
+.squeegee{position:absolute;top:-4%;bottom:-4%;left:0;width:34px;margin-left:-30px;animation:wipe .95s .35s cubic-bezier(.5,0,.4,1) forwards}@keyframes wipe{to{left:calc(100% + 130px)}}
+.squeegee b{position:absolute;inset:0 0 0 14px;border-radius:8px;background:#14385a}.squeegee u{position:absolute;right:100%;top:calc(50% - 22px);width:120px;height:44px;margin-right:-16px;border-radius:22px;background:#ff8fb8}
+.t-soap{--late:.75s}.t-soap.fresh .prize{animation-name:land}

@@ -6,7 +6,7 @@ const houseBox = (i, door, cls = "") => { const h = Art.house(i); return `<div c
 const captions = [
   ["Hi, Goat", `Welcome to your Christmas calendar, made by ${FROM}. Trot on through to see how Christmas is goating to unfold.`],
   ["You have a street now", `${count(gifts.length)} houses, all yours. They're just past these trees.`],
-  [early ? "Each door has its day" : "One door opens each day", `${early ? `The first opens on ${nice(gifts[0], short)}. Then there's one every day from ${nice(gifts[1], short)} to ${nice(last, short)}.` : `From ${nice(gifts[0], short)} to ${nice(last, short)}.`} ${FROM} will send you a secret passcode for each one. Knock early and you might get a hint. Try it.`],
+  [early ? "Each door has its day" : "One door opens each day", `${early ? `The first opens on ${nice(gifts[0], short)}${clock(gifts[0])}. Then there's one every day${clock(gifts[1])} from ${nice(gifts[1], short)} to ${nice(last, short)}.` : `From ${nice(gifts[0], short)} to ${nice(last, short)}.`} ${gifts.some(g => g.passcode) ? `${FROM} will send you a secret passcode for each one. ` : ""}Knock early and you might get a hint. Try it.`],
   ["There's a present behind every door", "You'll have to do a little work to get to it."],
   ["They all go in your basket", "It fills up day by day, so you can see everything you've got so far."],
   ["Get your basket from me", `Pick it up on or after ${nice(last, short)}. Super special day! Love, ${SIGNED}`],

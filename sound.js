@@ -173,8 +173,11 @@ const S = {
   paper: () => { noise(0, .16, 3000, .26); noise(.1, .16, 4600, .18); },
   bang: () => { noise(0, .5, 1400, .7, "lowpass", 100); tone(120, 0, .35, "square", .2, 40); },
   firework: i => { tone(380, 0, .32, "sine", .06, 1500); noise(.32, .8, 1100, .45, "lowpass", 160); for (let k = 0; k < 6; k++) noise(.5 + k * .08, .03, 5000, .1, "highpass"); bell(scale[i % 10], .34, 1, .08); },
-  beat: i => { tone(70, 0, .6, "sine", .5, 42); bell(60 + [0, 4, 7, 12][i % 4], 0, 1.2, .1); },
+  beat: (i, tune) => { tone(70, 0, .6, "sine", .5, 42); if (tune) bell(60 + [0, 4, 7, 12][i % 4], 0, 1.2, .1); },
   drum(len) { for (let t = 0; t < len; t += .045) noise(t, .05, 260, .07 + .24 * t / len, "lowpass"); tone(90, 0, len, "triangle", .06, 260); },
+  // Soap: a squelch and a few bubbles popping, then a squeegee across wet glass.
+  squish(i = 0) { tone(190 + i * 24, 0, .2, "sine", .4, 80); noise(0, .16, 620, .22, "lowpass"); for (let k = 0; k < 4; k++) tone(520 + Math.random() * 500, .18 + k * .09, .05, "sine", .13, 1300); },
+  wipe() { noise(0, 1.1, 3200, .16, "bandpass"); tone(900, .12, .8, "sine", .07, 1500); for (let k = 0; k < 10; k++) tone(500 + Math.random() * 700, .9 + k * .07, .05, "sine", .12, 1500); },
   crash() { noise(0, 1.6, 6000, .2, "highpass"); tone(65, 0, .6, "sine", .5, 40); },
   // Christmas Day and January 2 get a fanfare before the track drops
   fanfare() { S.crash(); [[60, 64, 67], [60, 64, 67], [65, 69, 72], [72, 76, 79, 84]].forEach((c, i) => c.forEach(m => { const t = [0, .2, .4, .8][i], l = i === 3 ? 1.5 : .2; tone(hz(m), t, l, "sawtooth", .045); bell(m + 12, t, l + .6, .06); })); for (let i = 0; i < 10; i++) bell(scale[i], .9 + i * .07, .8, .06); noise(.8, 1.4, 6000, .2, "highpass"); },

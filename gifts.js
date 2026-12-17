@@ -4,9 +4,9 @@
    Each { ... } block is one house on the street.
 
      date    the day its door unlocks (year-month-day)
-     time    optional: what time it unlocks that day, like "18:30" for 6:30 PM. Without it,
-             the door unlocks at midnight
-     passcode  the secret word she types to unlock the door. Capitals and spaces
+     time    optional: its own unlock time that day, like "18:30" for 6:30 PM. Without it,
+             the door unlocks at DOOR_TIME below
+     passcode  a secret word she types to unlock the door. Capitals and spaces
              don't matter. "" means no passcode
      song    a YouTube or Spotify song link. It plays when the present is revealed. "" uses the
              calendar's own music instead
@@ -19,6 +19,7 @@
              "cookies"    blow out birthday candles
              "spread"     spread chocolate hazelnut on toast
              "watch"      try covers on a watch
+             "soap"       squish soap into shapes
              "chocolate"  snap a giant chocolate bar
              "bricks"     build a Christmas tree out of toy bricks
              "chicken"    ring a doorbell, food arrives
@@ -50,6 +51,7 @@
 const SITE_NAME = "Goat Christmas";
 const SITE_PASSCODE = "goblue!"; // typed once to get into the site. "" turns it off
 const NAME = "Rachel";
+const DOOR_TIME = "8:00"; // when doors unlock each day, on her own clock. "18:30" would be 6:30 PM
 const FROM = "Chungus";
 const SIGNED = "Lucy"; // the name at the end of the walk
 
@@ -71,7 +73,7 @@ const GIFTS = [
   {
     date: "2026-12-17",
     time: "18:30",
-    passcode: "nogrilledchicken",
+    passcode: "",
     song: "https://open.spotify.com/track/3xClevycpBON8bkyxFbAna",
     songName: "Taste Back by Harry Styles",
     songStart: 65,
@@ -85,7 +87,7 @@ const GIFTS = [
   },
   {
     date: "2026-12-25",
-    passcode: "sparklingbaby67",
+    passcode: "",
     song: "https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn",
     songName: "All I Want for Christmas Is You by Mariah Carey",
     songStart: 90,
@@ -100,7 +102,7 @@ const GIFTS = [
   },
   {
     date: "2026-12-26",
-    passcode: "drpepper",
+    passcode: "",
     song: "https://open.spotify.com/track/44Ljlpy44mHvLJxcYUvTK0",
     songName: "Chocolate by The 1975",
     songStart: 51,
@@ -114,7 +116,7 @@ const GIFTS = [
   },
   {
     date: "2026-12-27",
-    passcode: "sonionjit",
+    passcode: "",
     song: "https://open.spotify.com/track/5B3GZOZYXNzWpUXQC42hxZ",
     songName: "Sugar Talking by Sabrina Carpenter",
     songStart: 73,
@@ -128,7 +130,7 @@ const GIFTS = [
   },
   {
     date: "2026-12-28",
-    passcode: "chungus",
+    passcode: "",
     song: "https://open.spotify.com/track/6FcDxtnGfsYHOcGkXN2OIG",
     songName: "Add Up My Love by Clairo",
     songStart: 51,
@@ -142,7 +144,7 @@ const GIFTS = [
   },
   {
     date: "2026-12-29",
-    passcode: "ilovebuldakramen",
+    passcode: "",
     song: "https://open.spotify.com/track/1cSO94kRdktvh9zbndRhFX",
     songName: "No Better by Lorde",
     songStart: 55,
@@ -156,7 +158,7 @@ const GIFTS = [
   },
   {
     date: "2026-12-30",
-    passcode: "rachelisthegoat",
+    passcode: "",
     song: "https://open.spotify.com/track/1wsLt0uxVHxUMXfwfI6Gsn",
     songName: "It Isn't Perfect But It Might Be by Olivia Dean",
     songStart: 65,
@@ -170,21 +172,21 @@ const GIFTS = [
   },
   {
     date: "2026-12-31",
-    passcode: "santamouse",
-    song: "https://open.spotify.com/track/4mOLsya7jOsaONExOxpryV",
-    songName: "Out of Touch by Daryl Hall and John Oates",
-    songStart: 75,
-    theme: "watch",
-    hint: "It's about time.",
-    gift: "Apple Watch screen protector",
-    note: "Don't be out of touch with your health and sleep! This protects your Apple Watch, so you can use it again and track that sleep score I've been mentioning. See you next year!",
-    countdown: ["Tick", "Tock", "It's about time"],
+    passcode: "",
+    song: "https://open.spotify.com/track/3DmW6y7wTEYHJZlLo1r6XJ",
+    songName: "Shower by Becky G",
+    songStart: 46,
+    theme: "soap",
+    hint: "Somebody needs to wash off finals.",
+    gift: "Shapeable soap",
+    note: "Some fun soap to use after finals...! Squish it into any shape you want and sing in the shower. See you next year!",
+    countdown: ["Finals are over", "You earned this", "Squeaky clean"],
     squirrel: "giant",
     fact: "They grow up to three feet long and come in maroon, orange and cream. Also known as the rainbow squirrel.",
   },
   {
     date: "2027-01-01",
-    passcode: "gotribe!",
+    passcode: "",
     song: "https://open.spotify.com/track/5wjmqUGN7vrAqFqDWrywlZ",
     songName: "Midnight Memories by One Direction",
     songStart: 35,
@@ -200,7 +202,7 @@ const GIFTS = [
   },
   {
     date: "2027-01-02",
-    passcode: "bigchungus",
+    passcode: "",
     song: "https://open.spotify.com/track/4feXcsElKIVsGwkbnTHAfV",
     songName: "Somethin' Stupid by Frank and Nancy Sinatra",
     songStart: 38,

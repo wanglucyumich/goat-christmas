@@ -5,9 +5,9 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const preview = new URLSearchParams(location.search).has("preview");
 // Add &music=own to hear the version with no music player.
 const ownMusic = (new URLSearchParams(location.search).get("music") || MUSIC) === "own";
-// Safari, and every browser on an iPhone or iPad, won't start a song she hasn't tapped. There, pressing play is
-// what opens the present. Add &tap to the preview to see that version in any browser.
-const mustTap = /^Apple/.test(navigator.vendor || "") || new URLSearchParams(location.search).has("tap");
+// Safari, and every browser on an iPhone or iPad, usually won't start a song she hasn't tapped. There, pressing play
+// is what opens the present. Add &tap to the preview to see that version in any browser.
+const apple = /^Apple/.test(navigator.vendor || ""), forceTap = new URLSearchParams(location.search).has("tap");
 const KEY = "rachel-street-opened";
 let opened = new Set();
 if (!preview) try { opened = new Set(JSON.parse(localStorage.getItem(KEY)) || []); } catch {}
@@ -18,10 +18,10 @@ const gifts = [...GIFTS].sort((a, b) => toDate(a.date) - toDate(b.date));
 const last = gifts[gifts.length - 1];
 const midnight = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const daysUntil = g => Math.round((toDate(g.date) - midnight()) / 864e5);
-// The moment a door unlocks: midnight, unless it has its own time.
-const opensAt = g => { const d = toDate(g.date), [h, m] = (g.time || "0:0").split(":").map(Number); d.setHours(h, m || 0); return d; };
+// The moment a door unlocks: its own time, or the usual one.
+const opensAt = g => { const d = toDate(g.date), [h, m] = (g.time || DOOR_TIME).split(":").map(Number); d.setHours(h, m || 0); return d; };
 const unlocked = g => preview || Date.now() >= opensAt(g);
-const clock = g => g.time ? ` at ${opensAt(g).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}` : "";
+const clock = g => { const t = opensAt(g); return t.getHours() || t.getMinutes() ? ` at ${t.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(":00", "")}` : ""; };
 const whenOpens = g => { const d = daysUntil(g); return (d <= 0 ? (opensAt(g).getHours() >= 17 ? "tonight" : "today") : d === 1 ? "tomorrow" : `on ${nice(g)}`) + clock(g); };
 const nice = (g, o = { weekday: "long", month: "long", day: "numeric" }) => toDate(g.date).toLocaleDateString("en-US", o);
 const short = { month: "long", day: "numeric" };
@@ -196,12 +196,12 @@ const jukebox = (() => {
     document.head.append(Object.assign(document.createElement("script"), { src: "https://www.youtube.com/iframe_api", onerror: () => { loaded = false; } }));
   }
   /* Spotify: same idea with its own player. Without a Spotify login it plays a short preview. */
-  let sp, spReady = false, spAsked = false, spWanted = null, spStart = 0, jumped = false, pressed = null;
+  let sp, spReady = false, spAsked = false, spWanted = null, spStart = 0, jumped = false, pressed = null, asking = false, silent = false;
   function spFetch() {
     if (spAsked) return; spAsked = true;
     spotify().then(api => api.createController($("#sp-frame"), { uri: spWanted, width: "100%", height: 80 }, c => {
       sp = c;
-      c.addListener("ready", () => { spReady = true; if (fallback && spWanted && Sound.isOn() && !pressed) c.play(); });
+      c.addListener("ready", () => { spReady = true; if (fallback && spWanted && Sound.isOn() && !asking && !silent) c.play(); });
       c.addListener("playback_update", e => {
         spin($("#jukebox"), e.data); if (!spWanted) return; const d = e.data;
         // Go round again when a song or preview runs out. A pause in the middle is hers, so leave that alone.
@@ -216,7 +216,7 @@ const jukebox = (() => {
     // Get the song ready while she plays the game, so it can start right on the reveal.
     cue(g) {
       const track = ownMusic ? null : spotifyOf(g.song), id = track || ownMusic ? null : idOf(g.song);
-      playing = set = jumped = sawAd = false; fallback = pressed = null; start = spStart = g.songStart || 0;
+      playing = set = jumped = sawAd = false; fallback = pressed = null; asking = silent = false; start = spStart = g.songStart || 0;
       wanted = id || null; spWanted = track ? `spotify:track:${track}` : null; kind(track ? "sp" : "yt");
       if (track) { if (sp) { spReady = false; sp.loadUri(spWanted); } else spFetch(); }
       if (id) { fetchPlayer(); load(); }
@@ -229,23 +229,30 @@ const jukebox = (() => {
       const check = () => busy() ? later(check, 200) : go();
       check();
     },
-    // True when the song needs her tap and is ready for it.
-    needsTap: () => !!(mustTap && spWanted && spReady && Sound.isOn()),
-    // Show the player and wait for her to press play on it.
-    ask(g, go) {
-      fallback = g.theme; room.classList.add("has-video", "ask");
-      pressed = () => { pressed = null; room.classList.add("tuned"); room.classList.remove("ask"); go(); };
-      return pressed;
+    // Start the song, then open the present the moment it's playing. If the browser refuses, ask for a tap.
+    start(g, go, blocked) {
+      if (!spWanted || !Sound.isOn()) return go();
+      fallback = g.theme;
+      pressed = () => { pressed = null; asking = false; room.classList.add("has-video", "tuned"); room.classList.remove("ask"); go(); };
+      const ask = () => {
+        if (!pressed) return;
+        if (!spReady) { pressed = null; return go(); } // Spotify is slow today: open the present, and the song joins in
+        asking = true; room.classList.add("has-video", "ask"); blocked();
+      };
+      if (forceTap) return spReady ? ask() : later(ask, 1500);
+      if (spReady) sp.play();
+      later(ask, apple ? 1500 : 3000);
     },
-    isPlaying: () => playing,
+    // She chose to open it without the song. The player is still there if she changes her mind.
+    skip() { silent = true; if (pressed) pressed(); },
     // Make room for the player before the present lands, so nothing moves when it appears.
     reserve() { if (wanted || spWanted) room.classList.add("has-video"); },
     play(g, delay) {
       fallback = g.theme;
       if (!wanted && !spWanted) return void Sound.play(g.theme, delay);
       room.classList.remove("ad"); room.classList.add("has-video", "tuned");
-      if (spWanted) { if (spReady && Sound.isOn() && !playing) sp.play(); } else if (player && player.ok && (set || !sawAd)) player.playVideo();
-      clearTimeout(backup); if (!playing) backup = setTimeout(useBackup, mustTap && spWanted ? 500 : 4000);
+      if (spWanted) { const go = () => { if (fallback && !playing && !silent && spReady && Sound.isOn()) sp.play(); }; go(); later(go, 1500); later(go, 3500); } else if (player && player.ok && (set || !sawAd)) player.playVideo();
+      clearTimeout(backup); if (!playing && !spWanted) backup = setTimeout(useBackup, 4000);
     },
     stop() { clearTimeout(backup); clearInterval(watch); if (spWanted && sp) sp.pause(); fallback = pressed = null; wanted = null; spWanted = null; playing = false; if (player && player.ok) player.stopVideo(); },
     mute(m) { if (spWanted && sp && fallback) m ? sp.pause() : sp.play(); if (player && player.ok) m ? player.mute() : player.unMute(); },
@@ -306,18 +313,17 @@ function buildUp(g) {
   room.classList.add("hushed");
   play.innerHTML = `<p class="flash" id="room-title"></p>`;
   const paints = (Reveals[g.theme] || Reveals.present).cards, el = $(".flash", play), paint = i => { const [bg, fg] = paints[i % paints.length]; room.style.setProperty("--card", bg); room.style.setProperty("--on", fg); };
-  lines.forEach((l, i) => later(() => { paint(i); el.textContent = l; el.dataset.turn = i % 3; again(el, "slam"); Sound.beat(i); }, i * step));
+  lines.forEach((l, i) => later(() => { paint(i); el.textContent = l; el.dataset.turn = i % 3; again(el, "slam"); Sound.beat(i, ownMusic); }, i * step));
   const roll = lines.length * step;
   later(() => { paint(lines.length); el.textContent = g.big ? "Here it comes" : "It\u2019s\u2026"; again(el, "slam"); Sound.drum(1.15); later(() => el.classList.add("shiver"), 350); }, roll);
-  later(() => jukebox.needsTap() ? pressPlay(g, paint, lines.length + 1) : reveal(g, false), roll + 1200);
+  later(() => jukebox.start(g, () => { clearTimers(); reveal(g, false); }, () => pressPlay(paint, lines.length + 1)), roll + 1200);
 }
 
 // Where the browser wants a tap before it plays a song, that tap opens the present.
-function pressPlay(g, paint, i) {
+function pressPlay(paint, i) {
   paint(i);
   play.innerHTML = `<div class="cue"><p class="flash slam" id="room-title">Press play</p><p class="cue-note">Your present is waiting for its song</p><svg class="cue-arrow" viewBox="0 0 60 70" aria-hidden="true"><path d="M30 6v54M8 40l22 22 22-22" fill="none" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></svg></div><button type="button" class="plain cue-skip">Open it without the song</button>`;
-  const go = jukebox.ask(g, () => { clearTimers(); reveal(g, false); });
-  $(".cue-skip", play).onclick = () => go();
+  $(".cue-skip", play).onclick = jukebox.skip;
 }
 
 // Photos that fall with the confetti, as polaroids, in a new order each visit. They keep to the sides on a wide
@@ -383,7 +389,7 @@ function reveal(g, seen) {
   if (!g.big) { later(() => { Sound.crash(); jukebox.play(g, .02); }, show.later || 350); later(() => burst(.2, .4, 40), 1000); later(() => burst(.8, .4, 40), 1250); return; }
   // Christmas Day and January 2 keep going.
   const final = g === last;
-  if (jukebox.isPlaying()) jukebox.play(g, .05); else { Sound.fanfare(); later(() => jukebox.play(g, .05), 1900); }
+  if (ownMusic) { Sound.fanfare(); later(() => jukebox.play(g, .05), 1900); } else { Sound.crash(); jukebox.play(g, .05); }
   for (let i = 0; i < (final ? 24 : 14); i++) later(() => burst(.08 + Math.random() * .84, .1 + Math.random() * .45, final ? 60 : 45, final || i % 2 === 0), 400 + i * 480);
 }
 
@@ -454,7 +460,7 @@ function openBasket() {
     b.onclick = () => { basket.close(); enter(g, $(`[data-date="${g.date}"]`), true); };
     li.append(b); ul.append(li);
   });
-  streetBar.stop(); basket.showModal(); Sound.ready(); full ? Sound.full() : Sound.note(got.length);
+  streetBar.stop(); basket.showModal(); Sound.ready(); if (ownMusic) full ? Sound.full() : Sound.note(got.length);
   full ? basketMusic(FULL_BASKET_SONG, FULL_BASKET_SONG_START) : basketMusic(BASKET_SONG, BASKET_SONG_START);
 }
 /* A Spotify bar outside the houses: one on the basket page, one on the street. */
@@ -582,6 +588,26 @@ const themes = {
       stage.onpointerdown = e => { stage.setPointerCapture(e.pointerId); at = null; rub(e); };
       stage.onpointermove = e => { if (at) rub(e); };
       stage.onpointerup = stage.onpointercancel = () => { at = null; check(); };
+    },
+  },
+  soap: {
+    say: "Squish the soap",
+    make(stage, finish, say) {
+      const shine = `<path d="M62 92q8-26 30-34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".75"/>`;
+      const shapes = [
+        [`<path d="M40 70q40-34 92-22 46 4 52 50 4 50-38 66-50 18-92-8-40-34-14-86z" fill="#ff9dc4"/>${shine}`, ""],
+        [`<path d="M110 190C20 130 16 60 62 46q30-8 48 22 18-30 48-22c46 14 42 84-48 144z" fill="#ff7fa8"/><path d="M48 92q0-22 18-28" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".75"/>`, "A heart!"],
+        [`<path d="M110 22l26 52 58 8-42 40 10 58-52-27-52 27 10-58-42-40 58-8z" fill="#ffc23d" stroke="#ffc23d" stroke-width="16" stroke-linejoin="round"/><path d="M84 92l12-22" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".75"/>`, "A star!"],
+        [`<g fill="#b79cf2">${[0, 72, 144, 216, 288].map(a => `<circle cx="110" cy="58" r="36" transform="rotate(${a} 110 110)"/>`).join("")}</g><circle cx="110" cy="110" r="28" fill="#ffe07a"/><path d="M92 48q8-12 22-12" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".75"/>`, "A flower!"],
+        [`<path d="M78 66C52 58 46 28 60 12c6 22 18 32 36 40zM142 66c26-8 32-38 18-54-6 22-18 32-36 40z" fill="#c9a6ee"/><path d="M62 84q-34-14-48 8 18 24 50 16zM158 84q34-14 48 8-18 24-50 16z" fill="#8fdcf0"/><path d="M110 46q50 0 52 46 0 34-16 62-12 34-36 34t-36-34q-16-28-16-62 2-46 52-46z" fill="#a9e8f7"/><path d="M98 188h24l-12 24z" fill="#8fdcf0"/><ellipse cx="110" cy="150" rx="30" ry="24" fill="#ffd3e2"/><path d="M100 144v6M120 144v6" stroke="#14385a" stroke-width="6" stroke-linecap="round"/><path d="M98 160q12 9 24 0" fill="none" stroke="#14385a" stroke-width="5" stroke-linecap="round"/><circle cx="86" cy="102" r="8" fill="#14385a"/><circle cx="134" cy="102" r="8" fill="#14385a"/><path d="M78 72q8-10 20-12" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".8"/>`, "It's a goat!"],
+      ];
+      stage.innerHTML = `<button type="button" class="lump" aria-label="Squish the soap"><svg viewBox="0 0 220 220" aria-hidden="true">${shapes[0][0]}</svg><span class="froth" aria-hidden="true"></span></button>`;
+      const b = $(".lump", stage), s = $("svg", b), froth = $(".froth", b); let n = 0, wet = false;
+      b.onclick = () => {
+        if (wet || n >= shapes.length - 1) return; n++; wet = true; again(s, "squish"); Sound.squish(n);
+        froth.insertAdjacentHTML("beforeend", Array.from({ length: 9 }, () => `<i style="left:${10 + Math.random() * 80}%;--s:${14 + Math.random() * 34}px;--x:${Math.random() * 120 - 60}px;--t:${1.3 + Math.random() * 1.2}s;--w:${Math.random() * .3}s"></i>`).join(""));
+        later(() => { s.innerHTML = shapes[n][0]; say(shapes[n][1]); wet = false; if (n === shapes.length - 1) { Sound.baa(); burst(.5, .45, 50); finish(1500); } }, calm ? 0 : 190);
+      };
     },
   },
   watch: {

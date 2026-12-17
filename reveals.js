@@ -32,6 +32,12 @@ return {
     act: () => `<svg class="smear" viewBox="0 0 130 100" preserveAspectRatio="none"><path d="M0 0h110c14 8-6 14 6 24s10 12-2 22 12 16 2 28 8 14-6 26H0z" fill="#5b2d1c"/><path d="M0 18q50 8 104-2M0 50q60-8 102 4M0 80q50 8 100-4" fill="none" stroke="#7a4028" stroke-width="3"/></svg><svg class="knife" viewBox="0 0 60 300"><path d="M14 0c30 10 34 60 30 170H14z" fill="#e7ecf6"/><rect x="12" y="168" width="32" height="130" rx="14" fill="#e0314b"/></svg>`,
     sound: () => Sound.glug(),
   },
+  soap: {
+    cards: [["#8fdcf0", "#14385a"], ["#ff8fb8", "#fff"], ["#ffe07a", "#14385a"], ["#fff", "#1279a3"], ["#1279a3", "#fff"]],
+    bits: ["#bdeefa", "#ffd3e2", "#e2d4ff"].map(c => bit(`<circle cx="20" cy="20" r="16" fill="${c}" fill-opacity=".45" stroke="#fff" stroke-width="2.500"/><path d="M11 17q2-7 9-8" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/>`)),
+    act: () => `<div class="suds">${many(70, i => `<i style="left:${(i * 37) % 104 - 4}%;top:${(i * 61) % 106 - 5}%;--s:${9 + (i * 7) % 15}vmax;--c:${["#fff", "#eefaff", "#d6f3fb", "#ffeaf3"][i % 4]}"></i>`)}</div><div class="squeegee"><b></b><u></u></div>`,
+    sound: () => Sound.wipe(), later: 1000,
+  },
   watch: {
     cards: [["#14183f", "#ffc23d"], ["#ff8fab", "#3a1030"], ["#2b9a7c", "#fff"], ["#ffc23d", "#14183f"]],
     bits: ["#ff8fab", "#7ed3b2", "#ffc23d", "#8fe3ff"].map(c => bit(`<rect x="5" y="4" width="30" height="32" rx="10" fill="none" stroke="${c}" stroke-width="6"/>`)),
