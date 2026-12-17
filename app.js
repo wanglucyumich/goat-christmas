@@ -137,6 +137,13 @@ const spotify = () => spotifyApi ||= new Promise((ok, no) => {
 });
 // Jump to the best line. Only whole songs have one: a logged-out preview is about 30 seconds, so it plays as it comes.
 const jumpTo = (c, d, start) => { if (start && d.duration > 45000 && d.position < start * 1000 - 1500) { c.seek(start); return true; } return false; };
+// Every Spotify bar sits in a little record player. The record and arm stand above the bar and never cover it.
+document.querySelectorAll("#jukebox, .song-bar, #basket-player, #street-player").forEach(b => {
+  b.classList.add("deck");
+  b.insertAdjacentHTML("afterbegin", `<span class="deck-top" aria-hidden="true"><svg class="vinyl" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#1d1830"/><circle cx="50" cy="50" r="42" fill="none" stroke="#3d3557" stroke-width="2"/><circle cx="50" cy="50" r="34" fill="none" stroke="#3d3557" stroke-width="2"/><path d="M50 6a44 44 0 0 1 31 13L67 33a24 24 0 0 0-17-7zM50 94a44 44 0 0 1-31-13l14-14a24 24 0 0 0 17 7z" fill="#fff" opacity=".13"/><circle cx="50" cy="50" r="19" fill="#e0314b"/><path d="M50 61c-12-8-9-17-4-15 2 1 3 2 4 4 1-2 2-3 4-4 5-2 8 7-4 15z" fill="#fff"/></svg><svg class="arm" viewBox="0 0 60 50"><path d="M50 44 46 18 20 34" fill="none" stroke="#8c1c3a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 25 12 34l5 8 12-9z" fill="#e0314b"/></svg><b>\u266A</b><b>\u266B</b></span>`);
+});
+const spin = (el, d) => el.classList.toggle("spinning", !d.isPaused);
+
 // Loops a song or preview. Spotify says the same "I'm at the end" more than once, so only answer the first.
 let lastLoop = 0;
 const loopAtEnd = (c, d) => {
@@ -184,7 +191,7 @@ const jukebox = (() => {
       sp = c;
       c.addListener("ready", () => { spReady = true; if (fallback && spWanted && Sound.isOn()) c.play(); });
       c.addListener("playback_update", e => {
-        if (!spWanted) return; const d = e.data;
+        spin($("#jukebox"), e.data); if (!spWanted) return; const d = e.data;
         // Go round again when a song or preview runs out. A pause in the middle is hers, so leave that alone.
         if (playing && fallback && Sound.isOn() && loopAtEnd(c, d)) { jumped = false; return; }
         if (!d.isPaused && !jumped && d.duration) jumped = jumpTo(c, d, spStart) || d.position > 0;
@@ -390,6 +397,7 @@ function openBasket() {
 }
 /* A Spotify bar outside the houses: one on the basket page, one on the street. */
 function spotifyBar(frame, { active, loop }) {
+  const deck = frame.closest(".deck");
   let c, uri = null, start = 0, jumped = false, going = false, want = false, ever = false, idle = 0;
   const go = () => { if (want && active() && Sound.isOn()) c.play(); };
   return {
@@ -405,7 +413,7 @@ function spotifyBar(frame, { active, loop }) {
       spotify().then(api => api.createController(frame, { uri, width: "100%", height: 80 }, made => {
         c = made; c.addListener("ready", go);
         c.addListener("playback_update", e => {
-          const d = e.data;
+          const d = e.data; spin(deck, d);
           if (!want || !active()) { if (!d.isPaused && d.position < d.duration - 150) c.pause(); return; }
           if (going && d.duration && d.position >= d.duration - 150) { if (loop) { if (Sound.isOn()) { loopAtEnd(c, d); jumped = false; } } else this.stop(); return; }
           clearTimeout(idle);

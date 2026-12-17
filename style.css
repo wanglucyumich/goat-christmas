@@ -35,7 +35,7 @@ html.locked{overflow:hidden}.locked body>:not(#front){visibility:hidden}
 #front-goat svg{height:100%;width:auto;max-width:62vw;overflow:visible}#front-goat .hop{animation:hop .5s}
 @media(max-height:520px){#front-goat{visibility:hidden}}
 
-.song-bar{position:fixed;left:50%;translate:-50% 0;bottom:.9rem;z-index:2;width:min(400px,calc(100vw - 1.5rem));height:80px}.song-bar iframe{border:0;border-radius:14px}#gate-form{margin-bottom:110px}
+.song-bar{position:fixed;left:50%;translate:-50% 0;bottom:.9rem;z-index:2;width:min(400px,calc(100vw - 1.5rem));height:80px}.song-bar iframe{border:0;border-radius:14px}
 
 /* ---------- the walk ---------- */
 #story{height:620vh;position:relative}
@@ -271,10 +271,24 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
   .by-spotify.has-video .prize{width:min(54vw,27vh)}.by-spotify.has-video .star-squirrel{width:18vh}.by-spotify.has-video #gift .pair img{height:17vh}}
 /* shorter laptop screens */
 @media(min-width:1101px) and (max-height:860px){.by-spotify.has-video #gift{padding-top:2rem}.by-spotify .star-squirrel{width:19vh}.by-spotify #gift .pair img{height:17vh}.by-spotify #gift .panel{padding:1rem 2.5rem 1.2rem}.by-spotify #gift .panel h2{font-size:2.5rem;margin-top:.4rem}.by-spotify #gift .panel .note{font-size:1.2rem}.by-spotify #gift .panel .pill{margin-top:.9rem}.by-spotify.has-video .prize{width:min(50vw,26vh)}.by-spotify #gift h2{margin-top:.9rem}}
+/* ---------- the record player ---------- */
+.deck-top{display:none}
+.song-bar.deck,#basket-player.deck,#street-player.deck,.by-spotify #jukebox.deck{width:min(300px,calc(100vw - 3rem));height:80px;border-radius:14px;background:#fff6e6;box-shadow:0 0 0 7px #fff6e6,0 0 0 11px #e0314b}
+.song-bar .deck-top,#basket-player .deck-top,#street-player .deck-top,.by-spotify #jukebox .deck-top{display:block;position:absolute;left:0;right:0;bottom:calc(100% + 11px);height:44px;overflow:hidden;pointer-events:none}
+.by-spotify #jukebox.deck iframe{height:80px;border-radius:14px}
+.vinyl{position:absolute;left:50%;margin-left:-43px;top:3px;width:86px;height:86px;animation:spin 2.2s linear infinite paused}
+.arm{position:absolute;left:calc(50% + 8px);bottom:0;width:53px;height:44px;transform-origin:83% 88%;transform:rotate(22deg);transition:transform .6s}
+.deck-top b{position:absolute;left:calc(50% - 74px);bottom:0;font:700 20px/1 Gabarito,sans-serif;color:#ffd873;opacity:0}.deck-top b+b{left:calc(50% + 66px)}
+.spinning .vinyl{animation-play-state:running}.spinning .arm{transform:none}.spinning .deck-top b{animation:notes 2.4s infinite}.spinning .deck-top b+b{animation-delay:1.2s}
+@keyframes notes{0%{opacity:0;transform:translateY(6px) rotate(-12deg)}30%{opacity:1}100%{opacity:0;transform:translateY(-26px) rotate(14deg)}}
+.song-bar.deck,#street-player.deck,.by-spotify #jukebox.deck{bottom:1.6rem}
+#basket-player.deck{position:relative;margin:4.6rem auto .6rem}
+.by-spotify.has-video #gift{padding-bottom:182px!important}.by-spotify.has-video #dock{bottom:176px!important}
+.impatient #toast{bottom:calc(80px + 1.6rem + 66px)!important}
 /* passcode */
 #gate{--bg:#191f52;--fg:#fff}
 #gate[open]{animation:iris .45s cubic-bezier(.5,0,.2,1)}
-#gate-form{width:min(27rem,calc(100vw - 2rem));margin:max(4vh,1rem) auto;padding:1.75rem 1.5rem 1.25rem;border:14px solid #fff;border-bottom-width:0;border-radius:200px 200px 0 0/170px 170px 0 0;background:var(--d,var(--cranberry));text-align:center;display:flex;flex-direction:column;align-items:center}
+#gate-form{width:min(27rem,calc(100vw - 2rem));margin:max(3vh,1rem) auto 185px;padding:1.75rem 1.5rem 1.25rem;border:14px solid #fff;border-bottom-width:0;border-radius:200px 200px 0 0/170px 170px 0 0;background:var(--d,var(--cranberry));text-align:center;display:flex;flex-direction:column;align-items:center}
 #gate-number{font:400 clamp(4.5rem,16vh,7.5rem)/1 var(--display)}
 #gate h2{font:400 2rem/1.05 var(--display);margin-top:.5rem}
 #gate-note{margin-top:.6rem;min-height:1.5em;font-weight:600;font-size:1.2rem}
