@@ -60,7 +60,7 @@ const GIFTS = [
   {
     date: "2026-12-24",
     passcode: "drpepper",
-    song: "https://www.youtube.com/watch?v=1GgAxw6hQRk",
+    song: "https://open.spotify.com/track/44Ljlpy44mHvLJxcYUvTK0",
     songName: "Chocolate by The 1975",
     songStart: 51,
     theme: "kisses",
@@ -74,7 +74,7 @@ const GIFTS = [
   {
     date: "2026-12-25",
     passcode: "sparklingbaby67",
-    song: "https://www.youtube.com/watch?v=NrGGIoDL6U4",
+    song: "https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn",
     songName: "All I Want for Christmas Is You by Mariah Carey",
     songStart: 90,
     theme: "bricks",
@@ -89,7 +89,7 @@ const GIFTS = [
   {
     date: "2026-12-26",
     passcode: "fried chicken",
-    song: "https://www.youtube.com/watch?v=PHHue4WIxXw",
+    song: "https://open.spotify.com/track/3xClevycpBON8bkyxFbAna",
     songName: "Taste Back by Harry Styles",
     songStart: 65,
     theme: "chicken",
@@ -98,12 +98,12 @@ const GIFTS = [
     note: "Remember when we got Fluffies and you couldn't taste anything? Let's try that again. It's coming to your door today.",
     countdown: ["It's hot", "It's crispy", "This time you'll taste it"],
     squirrel: "fox",
-    fact: "This is the squirrel you see all over Ann Arbor. They can sort their nuts by type, like folders on a computer, and they bury thousands of them a year.",
+    fact: "This is the squirrel you see all over Ann Arbor (yay, Go Blue!). They can sort their nuts by type, like folders on a computer, and they bury thousands of them a year.",
   },
   {
     date: "2026-12-27",
     passcode: "sonionjit",
-    song: "https://www.youtube.com/watch?v=FTfZOoIkY6Y",
+    song: "https://open.spotify.com/track/5B3GZOZYXNzWpUXQC42hxZ",
     songName: "Sugar Talking by Sabrina Carpenter",
     songStart: 73,
     theme: "cookies",
@@ -117,7 +117,7 @@ const GIFTS = [
   {
     date: "2026-12-28",
     passcode: "chungus",
-    song: "https://www.youtube.com/watch?v=hLrGvkul3_k",
+    song: "https://open.spotify.com/track/6FcDxtnGfsYHOcGkXN2OIG",
     songName: "Add Up My Love by Clairo",
     songStart: 51,
     theme: "blindbox",
@@ -131,7 +131,7 @@ const GIFTS = [
   {
     date: "2026-12-29",
     passcode: "ilovebuldakramen",
-    song: "https://www.youtube.com/watch?v=BwEbIe24jaY",
+    song: "https://open.spotify.com/track/0sZLzafgqCzvnzhh8B97r2",
     songName: "Weirdo by Suki Waterhouse",
     songStart: 89,
     theme: "noodles",
@@ -145,7 +145,7 @@ const GIFTS = [
   {
     date: "2026-12-30",
     passcode: "rachelisthegoat",
-    song: "https://www.youtube.com/watch?v=gd493XVuA6A",
+    song: "https://open.spotify.com/track/1wsLt0uxVHxUMXfwfI6Gsn",
     songName: "It Isn't Perfect But It Might Be by Olivia Dean",
     songStart: 65,
     theme: "spread",
@@ -159,7 +159,7 @@ const GIFTS = [
   {
     date: "2026-12-31",
     passcode: "wowlucyisamazing",
-    song: "https://www.youtube.com/watch?v=USGVIHUKLvc",
+    song: "https://open.spotify.com/track/4yCihiznWkDsbuIqf6mSiG",
     songName: "She's Electric by Oasis",
     songStart: 21,
     theme: "watch",
@@ -173,7 +173,7 @@ const GIFTS = [
   {
     date: "2027-01-01",
     passcode: "gotribe",
-    song: "https://www.youtube.com/watch?v=1hIwB97p3r0",
+    song: "https://open.spotify.com/track/57NAaXLQGp5ZgEvpVOYtFe",
     songName: "Teenage Wildlife by David Bowie",
     songStart: 180,
     theme: "takeout",
@@ -189,7 +189,7 @@ const GIFTS = [
   {
     date: "2027-01-02",
     passcode: "bigchungus",
-    song: "https://www.youtube.com/watch?v=fwEN2gOJdbw",
+    song: "https://open.spotify.com/track/4feXcsElKIVsGwkbnTHAfV",
     songName: "Somethin' Stupid by Frank and Nancy Sinatra",
     songStart: 38,
     theme: "stars",

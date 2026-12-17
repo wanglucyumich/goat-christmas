@@ -260,6 +260,9 @@ dialog{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;bor
 /* waiting for an ad */
 .hold{margin:auto;display:flex;flex-direction:column;align-items:center}.hold p{margin-top:.8rem;max-width:26rem;font-size:1.25rem;font-weight:600;text-wrap:balance}
 .hold-goat{width:min(46vw,24vh)}.hold-goat svg{width:100%;overflow:visible;animation:hop 1.1s infinite}
+/* Spotify's bar is shorter than the TV, so it needs less room */
+@media(max-width:1100px){.by-spotify #jukebox{bottom:.75rem;width:min(356px,calc(100vw - 1.5rem))}.by-spotify.has-video #gift{padding-bottom:185px}.by-spotify.has-video #dock{bottom:180px}
+  .by-spotify.has-video .prize{width:min(48vw,24vh)}.by-spotify.has-video .star-squirrel{width:16vh}.by-spotify.has-video #gift .pair img{height:15vh}}
 /* passcode */
 #gate{--bg:#191f52;--fg:#fff}
 #gate[open]{animation:iris .45s cubic-bezier(.5,0,.2,1)}
