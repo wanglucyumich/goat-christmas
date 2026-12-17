@@ -49,7 +49,7 @@
    ===================================================================== */
 
 const SITE_NAME = "Goat Christmas";
-const SITE_PASSCODE = "goblue!"; // typed once to get into the site. "" turns it off
+const SITE_PASSCODE = "gotribe"; // typed once to get into the site. "" turns it off
 const NAME = "Rachel";
 const DOOR_TIME = "8:00"; // when doors unlock each day, on her own clock. "18:30" would be 6:30 PM
 const FROM = "Chungus";
